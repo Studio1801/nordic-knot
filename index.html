@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#071624">
+<meta name="description" content="Handmade Scandinavian pretzels, braids and platters. Explore the Nordic-Knot menu and plan your next pickup.">
+<title>Nordic-Knot | The Salt Counter</title>
+<link rel="icon" href="assets/knot.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="salt-counter.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="oven" id="top">
+ <nav class="nav shell" aria-label="Main navigation">
+  <a href="#top" class="wordmark" aria-label="Nordic-Knot home"><img src="assets/knot.svg" alt="" width="34" height="31"><span>Nordic-Knot</span></a>
+  <div class="navlinks"><a href="#menu">The menu</a><a href="#craft">Our method</a><a href="#gathering">For gatherings</a></div>
+  <button class="ticket-toggle" data-open-ticket aria-label="Open pickup list">Pickup list <span data-cart-count>0</span></button>
+ </nav>
+ <section class="salt-stage" aria-labelledby="hero-title">
+  <div class="salt-plate" data-plate="salt">
+   <img id="hero-food" src="assets/salt-fall.webp" alt="Coarse salt falling over a stack of glossy Nordic-Knot pretzels" width="980" height="1470" fetchpriority="high" draggable="false">
+  </div>
+  <div class="stage-copy">
+   <p class="stage-kicker">SCANDINAVIAN FOR PRETZEL</p>
+   <h1 id="hero-title"><span>Malt.</span> <span>Salt.</span> <em>Gone.</em></h1>
+   <p id="hero-note" class="stage-note">A glossy crust, coarse salt and that first soft pull. Hand-shaped in Northern Virginia.</p>
+   <a id="stage-shop" class="stage-shop" href="#menu" data-stage-category="knots">Shop the knots</a>
+   <a class="stage-table-link" id="stage-table-link" href="#gathering" hidden>Explore the board</a>
+  </div>
+  <div class="stage-marginalia"><p class="stage-caption" id="stage-caption">THE TRADITIONAL KNOT</p><span class="counter-hint" aria-hidden="true"><svg viewBox="0 0 32 12" width="30" height="12" fill="none"><path d="M2 6h28M2 6l4-4M2 6l4 4M30 6l-4-4M30 6l-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg> <span class="hint-touch">Swipe to taste</span><span class="hint-mouse">Drag to taste</span></span></div>
+ </section>
+ <div class="counter" role="group" aria-label="Explore the bakery counter" aria-describedby="counter-guide">
+  <button class="counter-tab" data-counter="salt" aria-pressed="true"><img src="assets/salted-small.webp" alt="" width="144" height="108"><span><strong>The Salted</strong><small>THE ORIGINAL KNOT</small></span></button>
+  <button class="counter-tab" data-counter="flake" aria-pressed="false"><img src="assets/croissant.webp" alt="" width="144" height="108"><span><strong>The Flaky</strong><small>PRETZEL CROISSANTS</small></span></button>
+  <button class="counter-tab" data-counter="table" aria-pressed="false"><img src="assets/charcuterie.webp" alt="" width="144" height="108"><span><strong>The Loaded</strong><small>BRAIDS &amp; BOARDS</small></span></button>
+ </div>
+ <p class="sr-only" id="counter-guide">Choose a bake to change the main photograph. You can also use the arrow keys when a bake is focused.</p>
+ <div id="stage-announcement" class="sr-only" aria-live="polite"></div>
+</header>
+<main id="main">
+ <section class="catalog shell" id="menu" aria-labelledby="menu-title">
+  <div class="catalog-heading">
+   <div><p class="mono kicker">PREORDER FOR PICKUP</p><h2 id="menu-title">At the counter.</h2></div>
+   <p>Choose your pickup day, then pick what goes in the bag. Give the bakery a week for a grazing board.</p>
+  </div>
+  <div class="shop">
+   <aside class="pickup" aria-labelledby="pickup-title">
+    <div class="ticket-top"><img src="assets/knot.svg" alt="" width="32" height="29"><span class="mono">BAKE TICKET</span></div>
+    <h3 id="pickup-title">Choose a Saturday</h3>
+    <div id="dates" class="dates" aria-label="Pickup dates" role="group"></div>
+    <p id="date-note" class="date-note" aria-live="polite"></p>
+    <p class="pickup-copy">Final date, pickup location and availability are confirmed in Nordic-Knot's live Square store.</p>
+    <button class="inline-action" data-open-ticket>View your pickup list <span data-cart-count>0</span></button>
+   </aside>
+   <div class="menu-list">
+    <div class="category-filter" id="filters" role="group" aria-label="Filter the menu"></div>
+    <p class="menu-count mono" id="menu-count"></p>
+    <div id="products" class="products"></div>
+    <noscript><p>For current items, prices and pickup dates, <a href="https://www.nordic-knot.com/s/order">shop directly with Nordic-Knot</a>.</p></noscript>
+   </div>
+  </div>
+ </section>
+ <section class="method" id="craft">
+  <div class="shell method-inner">
+   <div class="method-intro"><figure class="method-photo"><img src="assets/variety-tray.webp" alt="Salted, seeded, and cheese-topped Nordic-Knot pretzels in a parchment-lined basket" loading="lazy" width="750" height="563"></figure><p class="mono kicker">FROM GRAIN TO GLAZE</p><h2>Slow dough.<br>Hot oven.</h2></div>
+   <ol class="method-list">
+    <li><span class="mono">01 / MILL</span><div><h3>Start with the grain.</h3><p>Organic ingredients and hand-milled grains are the starting point for every batch.</p></div></li>
+    <li><span class="mono">02 / REST</span><div><h3>Give the dough time.</h3><p>A slow, cold ferment develops flavor before the dough is shaped by hand.</p></div></li>
+    <li><span class="mono">03 / DIP</span><div><h3>Make it a pretzel.</h3><p>A traditional lye bath gives the knots their deep color and familiar bite.</p></div></li>
+    <li><span class="mono">04 / BAKE</span><div><h3>Finish to order.</h3><p>Into the oven for your pickup day. Best enjoyed the day they're baked.</p></div></li>
+   </ol>
+  </div>
+ </section>
+ <section class="table-spread tasting" id="gathering" aria-labelledby="table-title">
+  <figure class="table-image tasting-image" data-bite="overview">
+   <img src="assets/table-feast.webp" alt="Nordic-Knot grazing board with salted pretzel braid, mustard, olives, grapes, cured meats and cheeses" loading="lazy" width="1450" height="1088">
+   <div class="tasting-points" role="group" aria-label="Explore the grazing board">
+    <button class="taste-pin" type="button" data-bite-trigger="braid" aria-pressed="false" aria-controls="bite-detail"><span class="pin-plus" aria-hidden="true"></span><span class="pin-word">The braid</span></button>
+    <button class="taste-pin" type="button" data-bite-trigger="dip" aria-pressed="false" aria-controls="bite-detail"><span class="pin-plus" aria-hidden="true"></span><span class="pin-word">The dip</span></button>
+    <button class="taste-pin" type="button" data-bite-trigger="spread" aria-pressed="false" aria-controls="bite-detail"><span class="pin-plus" aria-hidden="true"></span><span class="pin-word">The spread</span></button>
+   </div>
+   <figcaption class="tasting-photo-caption">The Nordic-Knot grazing board</figcaption>
+  </figure>
+  <div class="table-copy tasting-copy">
+   <p class="mono kicker">TAP THE BOARD TO EXPLORE</p>
+   <h2 id="table-title">Pull up<br>a chair.</h2>
+   <div class="bite-detail" id="bite-detail" aria-live="polite">
+    <h3 id="bite-title">Find your first bite.</h3>
+    <p id="bite-note">Start with a salted braid, dip it in grainy mustard, then pass the board around.</p>
+   </div>
+   <button class="button primary" id="bite-action" type="button">Browse braids and boards</button>
+   <p id="bite-feedback" class="bite-feedback" role="status"></p>
+   <button class="tasting-list-link" type="button" data-open-ticket hidden>View your pickup list</button>
+  </div>
+ </section>
+ <section class="trade" id="wholesale">
+  <div class="shell trade-inner"><img src="assets/gift.webp" alt="Nordic-Knot pretzel assortment with four dips packed into a gift box" loading="lazy" width="1200" height="1320"><div><p class="mono kicker">WHOLESALE &amp; CATERING</p><h2>Make it a regular thing.</h2><p>Run a cafe, brewery or shop? Planning an office party or a larger gathering? Tell Nordic-Knot what you need, when you need it and roughly how many people you're feeding.</p><a class="button secondary" href="mailto:info@nordic-knot.com?subject=Nordic-Knot%20wholesale%20or%20catering">Ask the bakery</a></div></div>
+ </section>
+ <section class="shell faq" id="pickup-info">
+  <div><p class="mono kicker">PICKUP &amp; GOOD TO KNOW</p><h2>Before you go.</h2></div>
+  <div>
+   <details open><summary>Where do I pick up?</summary><p>Check the location and time shown on your Square order confirmation before heading out. Nordic-Knot does not operate a walk-in storefront.</p></details>
+   <details><summary>How far ahead should I order?</summary><p>Nordic-Knot's store lists three days for most online orders and at least a week for boards and specialty platters. Contact the bakery for short-notice requests.</p></details>
+   <details><summary>How do I reheat a pretzel?</summary><p>Unsalted knots are a good option for keeping a stash. See the bakery's <a href="https://www.nordic-knot.com/reheat-instructions">reheating instructions</a>.</p></details>
+   <details><summary>What if I need to reschedule?</summary><p>The live shop says orders cannot be refunded or canceled. For rescheduling options, contact <a href="mailto:info@nordic-knot.com">info@nordic-knot.com</a>.</p></details>
+  </div>
+ </section>
+</main>
+<footer class="oven footer">
+ <div class="shell footer-main"><div><a class="wordmark" href="#top"><img src="assets/knot.svg" alt="" width="34" height="31"><span>Nordic-Knot</span></a><p>Hand-shaped in Northern Virginia.</p></div><div><a href="https://www.nordic-knot.com/s/order">Live online store</a><a href="mailto:info@nordic-knot.com">Email the bakery</a><a href="https://www.instagram.com/nordic.knot/">Instagram</a></div><div><button data-open-demo>Bake sheet demo</button><button data-open-policy>Preview privacy and terms</button><span class="mono">PRIVATE CONCEPT BY STUDIO 1801</span><span class="image-credit">Salted stack photography: <a href="https://www.east27creative.com/post/client-spotlight-with-a-twist-an-interview-with-nordic-knot">Jennifer Heffner / East 27 Creative</a>.</span></div></div>
+</footer>
+<dialog class="cart-dialog" id="ticket-dialog" aria-labelledby="ticket-title">
+ <div class="dialog-head"><div><p class="mono kicker">PICKUP PLANNER</p><h2 id="ticket-title">Your bake list.</h2></div><button class="close" data-close aria-label="Close pickup list">Close</button></div>
+ <div id="cart-body" class="dialog-body"></div>
+</dialog>
+<dialog class="wide-dialog" id="demo-dialog" aria-labelledby="demo-title">
+ <div class="dialog-head"><div><p class="mono kicker">STUDIO 1801 / SAMPLE DATA ONLY</p><h2 id="demo-title">The bake sheet.</h2></div><button class="close" data-close aria-label="Close bake sheet">Close</button></div>
+ <div class="dialog-body"><p>A sample of what the team could bake, pack and hand off each Saturday. This is a separate workflow concept, with no live Square orders or customer data.</p><div id="demo-body"></div></div>
+</dialog>
+<dialog id="policy-dialog" aria-labelledby="policy-title">
+ <div class="dialog-head"><h2 id="policy-title">Website preview</h2><button class="close" data-close aria-label="Close privacy and terms">Close</button></div><div class="dialog-body"><h3>Privacy</h3><p>This preview does not collect your name, email, phone or payment details. Your pickup list stays in this browser. Square and any email you choose to send are separate services.</p><h3>Ordering terms</h3><p>The bakery's live Square shop is the source for final prices, allergens, availability, pickup details and terms. No orders or payments are accepted in this preview.</p><p><a href="https://www.nordic-knot.com/s/order">Read the live store's ordering information</a></p></div>
+</dialog>
+<div class="toast mono" id="toast" role="status"></div>
+</body>
+</html>
