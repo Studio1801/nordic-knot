@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#071624">
 <meta name="description" content="Handmade Scandinavian pretzels, braids and platters. Explore the Nordic-Knot menu and plan your next pickup.">
@@ -13,14 +13,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="salt-counter.css">
-<script src="site.js" defer></script>
+<link rel="stylesheet" href="bakery-floor.css?v=4">
+<script src="site.js?v=4" defer></script>
+<script src="bakery-floor.js?v=4" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="oven" id="top">
  <nav class="nav shell" aria-label="Main navigation">
   <a href="#top" class="wordmark" aria-label="Nordic-Knot home"><img src="assets/knot.svg" alt="" width="34" height="31"><span>Nordic-Knot</span></a>
-  <div class="navlinks"><a href="#menu">The menu</a><a href="#craft">Our method</a><a href="#gathering">For gatherings</a></div>
+  <div class="navlinks"><a href="#gathering">Taste the board</a><a href="#menu">The menu</a><a href="#craft">Our method</a></div>
   <button class="ticket-toggle" data-open-ticket aria-label="Open pickup list">Pickup list <span data-cart-count>0</span></button>
  </nav>
  <section class="salt-stage" aria-labelledby="hero-title">
@@ -32,9 +34,9 @@
    <h1 id="hero-title"><span>Malt.</span> <span>Salt.</span> <em>Gone.</em></h1>
    <p id="hero-note" class="stage-note">A glossy crust, coarse salt and that first soft pull. Hand-shaped in Northern Virginia.</p>
    <a id="stage-shop" class="stage-shop" href="#menu" data-stage-category="knots">Shop the knots</a>
-   <a class="stage-table-link" id="stage-table-link" href="#gathering" hidden>Explore the board</a>
+   <a class="stage-table-link" id="stage-table-link" href="#gathering">Taste the board <span aria-hidden="true">+</span></a>
   </div>
-  <div class="stage-marginalia"><p class="stage-caption" id="stage-caption">THE TRADITIONAL KNOT</p><span class="counter-hint" aria-hidden="true"><svg viewBox="0 0 32 12" width="30" height="12" fill="none"><path d="M2 6h28M2 6l4-4M2 6l4 4M30 6l-4-4M30 6l-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg> <span class="hint-touch">Swipe to taste</span><span class="hint-mouse">Drag to taste</span></span></div>
+  <div class="stage-marginalia"><p class="stage-caption" id="stage-caption">THE TRADITIONAL KNOT</p><span class="counter-hint" aria-hidden="true"><svg viewBox="0 0 32 12" width="30" height="12" fill="none"><path d="M2 6h28M2 6l4-4M2 6l4 4M30 6l-4-4M30 6l-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg> <span class="hint-touch">Swipe to explore</span><span class="hint-mouse">Drag to explore</span></span></div>
  </section>
  <div class="counter" role="group" aria-label="Explore the bakery counter" aria-describedby="counter-guide">
   <button class="counter-tab" data-counter="salt" aria-pressed="true"><img src="assets/salted-small.webp" alt="" width="144" height="108"><span><strong>The Salted</strong><small>THE ORIGINAL KNOT</small></span></button>
@@ -45,6 +47,58 @@
  <div id="stage-announcement" class="sr-only" aria-live="polite"></div>
 </header>
 <main id="main">
+ <section class="table-spread tasting" id="gathering" aria-labelledby="table-title">
+  <figure class="table-image tasting-image" data-bite="overview">
+   <img src="assets/table-feast.webp" alt="Nordic-Knot grazing board with salted pretzel braid, mustard, olives, grapes, cured meats and cheeses" loading="lazy" width="1450" height="1088">
+   <div class="tasting-points" role="group" aria-label="Explore the grazing board">
+    <button class="taste-pin" type="button" data-bite-trigger="braid" aria-pressed="false" aria-controls="bite-detail"><span class="pin-plus" aria-hidden="true"></span><span class="pin-word">The braid</span></button>
+    <button class="taste-pin" type="button" data-bite-trigger="dip" aria-pressed="false" aria-controls="bite-detail"><span class="pin-plus" aria-hidden="true"></span><span class="pin-word">The dip</span></button>
+    <button class="taste-pin" type="button" data-bite-trigger="spread" aria-pressed="false" aria-controls="bite-detail"><span class="pin-plus" aria-hidden="true"></span><span class="pin-word">The spread</span></button>
+   </div>
+   <figcaption class="tasting-photo-caption">Tap a + to taste the board</figcaption>
+  </figure>
+  <div class="table-copy tasting-copy">
+   <p class="mono kicker">THE TASTING TABLE</p>
+   <h2 id="table-title">Pull up<br>a chair.</h2>
+   <div class="bite-detail" id="bite-detail" aria-live="polite">
+    <h3 id="bite-title">Find your first bite.</h3>
+    <p id="bite-note">Tap the braid, mustard or grazing spread. Each has something worth bringing home.</p>
+   </div>
+   <button class="button primary" id="bite-action" type="button">Browse braids and boards</button>
+   <p id="bite-feedback" class="bite-feedback" role="status"></p>
+   <button class="tasting-list-link" type="button" data-open-ticket hidden>View your pickup list</button>
+  </div>
+  </section>
+ <section class="table-plan shell" id="table-plan" aria-labelledby="table-plan-title">
+  <div class="plan-heading">
+   <p class="mono kicker">PLAN A PICKUP</p>
+   <h2 id="table-plan-title"><span>What are you</span> <span>bringing?</span></h2>
+   <p>Pick the occasion. We’ll suggest what belongs on the table.</p>
+  </div>
+  <div class="plan-builder">
+   <div class="occasion-tabs" role="group" aria-label="Choose an occasion">
+    <button type="button" data-occasion="dip" aria-pressed="true">A salty snack</button>
+    <button type="button" data-occasion="party" aria-pressed="false">A full room</button>
+    <button type="button" data-occasion="board" aria-pressed="false">A grazing table</button>
+   </div>
+   <div class="occasion-sheet">
+    <div class="occasion-receipt">
+     <p class="mono plan-kicker">THE PICKUP PLAN</p>
+     <div class="occasion-content" aria-live="polite">
+      <h3 id="occasion-title">Something to dip.</h3>
+      <p id="occasion-note">A box of the original salted knots with whole-grain house mustard.</p>
+      <ul id="occasion-items"></ul>
+     </div>
+     <p class="occasion-date"><span id="occasion-date">Planning a Saturday pickup</span> <a href="#pickup-title">Change date</a></p>
+     <button type="button" id="occasion-save" class="button primary">Add to pickup list</button>
+     <p id="occasion-feedback" role="status" class="occasion-feedback"></p>
+     <button type="button" data-open-ticket id="occasion-open" class="plain-action" hidden>View pickup list</button>
+    </div>
+    <img id="occasion-photo" width="600" height="600" src="assets/salted.webp" alt="A pile of glazed, salted Nordic-Knot pretzels" loading="lazy">
+   </div>
+  </div>
+ </section>
+
  <section class="catalog shell" id="menu" aria-labelledby="menu-title">
   <div class="catalog-heading">
    <div><p class="mono kicker">PREORDER FOR PICKUP</p><h2 id="menu-title">At the counter.</h2></div>
@@ -78,28 +132,6 @@
    </ol>
   </div>
  </section>
- <section class="table-spread tasting" id="gathering" aria-labelledby="table-title">
-  <figure class="table-image tasting-image" data-bite="overview">
-   <img src="assets/table-feast.webp" alt="Nordic-Knot grazing board with salted pretzel braid, mustard, olives, grapes, cured meats and cheeses" loading="lazy" width="1450" height="1088">
-   <div class="tasting-points" role="group" aria-label="Explore the grazing board">
-    <button class="taste-pin" type="button" data-bite-trigger="braid" aria-pressed="false" aria-controls="bite-detail"><span class="pin-plus" aria-hidden="true"></span><span class="pin-word">The braid</span></button>
-    <button class="taste-pin" type="button" data-bite-trigger="dip" aria-pressed="false" aria-controls="bite-detail"><span class="pin-plus" aria-hidden="true"></span><span class="pin-word">The dip</span></button>
-    <button class="taste-pin" type="button" data-bite-trigger="spread" aria-pressed="false" aria-controls="bite-detail"><span class="pin-plus" aria-hidden="true"></span><span class="pin-word">The spread</span></button>
-   </div>
-   <figcaption class="tasting-photo-caption">The Nordic-Knot grazing board</figcaption>
-  </figure>
-  <div class="table-copy tasting-copy">
-   <p class="mono kicker">TAP THE BOARD TO EXPLORE</p>
-   <h2 id="table-title">Pull up<br>a chair.</h2>
-   <div class="bite-detail" id="bite-detail" aria-live="polite">
-    <h3 id="bite-title">Find your first bite.</h3>
-    <p id="bite-note">Start with a salted braid, dip it in grainy mustard, then pass the board around.</p>
-   </div>
-   <button class="button primary" id="bite-action" type="button">Browse braids and boards</button>
-   <p id="bite-feedback" class="bite-feedback" role="status"></p>
-   <button class="tasting-list-link" type="button" data-open-ticket hidden>View your pickup list</button>
-  </div>
- </section>
  <section class="trade" id="wholesale">
   <div class="shell trade-inner"><img src="assets/gift.webp" alt="Nordic-Knot pretzel assortment with four dips packed into a gift box" loading="lazy" width="1200" height="1320"><div><p class="mono kicker">WHOLESALE &amp; CATERING</p><h2>Make it a regular thing.</h2><p>Run a cafe, brewery or shop? Planning an office party or a larger gathering? Tell Nordic-Knot what you need, when you need it and roughly how many people you're feeding.</p><a class="button secondary" href="mailto:info@nordic-knot.com?subject=Nordic-Knot%20wholesale%20or%20catering">Ask the bakery</a></div></div>
  </section>
@@ -128,5 +160,9 @@
  <div class="dialog-head"><h2 id="policy-title">Website preview</h2><button class="close" data-close aria-label="Close privacy and terms">Close</button></div><div class="dialog-body"><h3>Privacy</h3><p>This preview does not collect your name, email, phone or payment details. Your pickup list stays in this browser. Square and any email you choose to send are separate services.</p><h3>Ordering terms</h3><p>The bakery's live Square shop is the source for final prices, allergens, availability, pickup details and terms. No orders or payments are accepted in this preview.</p><p><a href="https://www.nordic-knot.com/s/order">Read the live store's ordering information</a></p></div>
 </dialog>
 <div class="toast mono" id="toast" role="status"></div>
+<nav class="mobile-counter" aria-label="Quick bakery links" hidden>
+ <a href="#gathering">Taste</a><a href="#menu">Menu</a>
+ <button type="button" data-open-ticket aria-label="Open pickup list">Pickup list <span data-cart-count>0</span></button>
+</nav>
 </body>
 </html>

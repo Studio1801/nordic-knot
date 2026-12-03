@@ -108,7 +108,7 @@ async function chooseScene(button){
  document.querySelector('#stage-caption').textContent=s.caption;
  const shopLink=document.querySelector('#stage-shop');shopLink.dataset.stageCategory=s.filter;shopLink.textContent=s.ask;
  document.querySelector('#stage-announcement').textContent=s.announce;
- document.querySelector('#stage-table-link').hidden=next!=='table';
+
  counterImage.classList.remove('fresh-crop');void counterImage.offsetWidth;counterImage.classList.add('fresh-crop');
 }
 counterTabs.forEach((button,i)=>{
@@ -152,7 +152,7 @@ const biteButton=document.querySelector('#bite-action');
 const biteFeedback=document.querySelector('#bite-feedback');
 const tastingList=tasting.querySelector('.tasting-list-link');
 const bites={
- overview:{title:'Find your first bite.',note:'Start with a salted braid, dip it in grainy mustard, then pass the board around.',action:'Browse braids and boards'},
+ overview:{title:'Find your first bite.',note:'Tap the braid, mustard or grazing spread. Each has something worth bringing home.',action:'Browse braids and boards'},
  braid:{title:'Tear into the braid.',note:'Break through the glossy crust and pass a soft piece down the table. The braid is made to share.',action:'Browse braids and boards'},
  dip:{title:'Go grainy.',note:'Whole-grain mustard gives a sharp bite to a warm, salted Nordic-Knot. Try them together.',action:'Add a knot and mustard',items:['salt','mustard']},
  spread:{title:'Make it a board.',note:'Cured meats, cheeses, fruit, olives and a pretzel braid at the center. This one needs at least a week of notice.',action:'Add the charcuterie board',items:['char']}
@@ -198,7 +198,7 @@ document.addEventListener('click',async e=>{
  if(b.hasAttribute('data-open-demo')){renderDemo();demo.showModal();return}
  if(b.hasAttribute('data-open-policy')){policy.showModal();return}
  if(b.hasAttribute('data-close')){b.closest('dialog').close();return}
- if(b.hasAttribute('data-date')){chosen=+b.dataset.date;write('nordic-knot-date-v1',+saturdays[chosen]);renderDates();renderProducts();renderCart();paintBite(false);dates.querySelector(`[data-date="${chosen}"]`).focus({preventScroll:true});return}
+ if(b.hasAttribute('data-date')){chosen=+b.dataset.date;write('nordic-knot-date-v1',+saturdays[chosen]);renderDates();renderProducts();renderCart();paintBite(false);document.dispatchEvent(new Event('nordic:datechange'));dates.querySelector(`[data-date="${chosen}"]`).focus({preventScroll:true});return}
  if(b.hasAttribute('data-filter')){setCategory(b.dataset.filter);filters.querySelector(`[data-filter="${category}"]`).focus({preventScroll:true});return}
  if(b.hasAttribute('data-change')){
   const id=b.dataset.change,p=products.find(o=>o.id===id),delta=+b.dataset.delta;
