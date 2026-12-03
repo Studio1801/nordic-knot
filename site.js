@@ -66,7 +66,7 @@ function renderProducts(){
  countText.textContent=`${listed.length} selections · Guide prices from the live catalog`;
  items.innerHTML=listed.map(p=>{
   const available=isReady(p);
-  const img=p.img?`<img class="product-image" src="assets/${p.img}.webp" loading="lazy" alt="" width="240" height="104">`:`<div class="no-image" aria-hidden="true"><img src="assets/knot.svg" alt="" width="38" height="32" style="filter:brightness(.38)"></div>`;
+  const img=p.img?`<img class="product-image" src="assets/${p.img}.webp" loading="lazy" decoding="async" alt="" width="240" height="104">`:`<div class="no-image" aria-hidden="true"><img src="assets/knot.svg" alt="" width="38" height="32" style="filter:brightness(.38)"></div>`;
   const btn=cart[p.id]?quantity(p,'menu'):`<button class="add" data-change="${p.id}" data-delta="1" data-key="menu-${p.id}-up" aria-label="${available?'Add '+p.name+' to pickup list':p.name+' needs more notice'}"${available?'':' disabled'}>${available?'Add':'Later'}</button>`;
   return `<article class="product ${p.img?"has-photo":"text-product"}">${img}<div class="product-copy"><h3>${p.name}</h3><p>${p.desc}</p>${available?'':`<span class="product-meta">Choose a later Saturday</span>`}</div><div class="product-actions"><small>${p.price}</small>${btn}</div></article>`;
  }).join('');
@@ -89,37 +89,68 @@ function restore(el,key){
 const counterScenes={
  salt:{image:'salt-fall',alt:'Coarse salt falling over a stack of glossy Nordic-Knot pretzels',w:980,h:1470,words:['Malt.','Salt.','Gone.'],note:'A glossy crust, coarse salt and that first soft pull. Hand-shaped in Northern Virginia.',caption:'THE TRADITIONAL KNOT',ask:'Shop the knots',filter:'knots',announce:'The Salted, traditional Nordic-Knot pretzels'},
  flake:{image:'croissant',alt:'Dark, laminated pretzel croissants on parchment with visible flaky layers',w:1000,h:1000,words:['Crackly.','Flaky.','Salty.'],note:'A pretzel on the outside, a croissant in the middle. Try sesame or chocolate and salt.',caption:'THE PRETZEL CROISSANT',ask:'Shop knots and pastry',filter:'knots',announce:'The Flaky, pretzel croissants'},
- table:{image:'charcuterie',alt:'A seeded pretzel braid surrounded by cured meats, fruit, cheese and dips',w:1200,h:1200,words:['Tear.','Dip.','Pass.'],note:'A handmade pretzel braid and a board full of good things to eat with it.',caption:'THE CHARCUTERIE PRETZEL BRAID',ask:'Shop braids and boards',filter:'boards',announce:'The Loaded, braids and grazing boards'}
+ table:{image:'board-scene',alt:'A seeded pretzel braid surrounded by cured meats, fruit, cheese and dips',w:1200,h:1200,words:['Tear.','Dip.','Pass.'],note:'A handmade pretzel braid and a board full of good things to eat with it.',caption:'THE CHARCUTERIE PRETZEL BRAID',ask:'Shop braids and boards',filter:'boards',announce:'The Loaded, braids and grazing boards'}
 };
 let sceneKey='salt';let sceneToken=0;
 const counterImage=document.querySelector('#hero-food');
 const counterTabs=[...document.querySelectorAll('[data-counter]')];
+const gallerySizes='(max-width: 680px) 100vw, 73vw';
+const galleryVariants={salt:'assets/salt-fall-mobile.webp 640w, assets/salt-fall.webp 980w',table:'assets/board-scene-mobile.webp 630w, assets/board-scene.webp 990w'};
+const reducedGallery=matchMedia('(prefers-reduced-motion: reduce)');
+const sceneCache=new Map();
+function prepareScene(key,low=false){
+ const url='assets/'+counterScenes[key].image+'.webp';
+ const set=galleryVariants[key]||'';
+ const cacheKey=key+'-'+innerWidth+'-'+devicePixelRatio;
+ if(sceneCache.has(cacheKey))return sceneCache.get(cacheKey);
+ const img=new Image();
+ if(low)img.fetchPriority='low';
+ img.sizes=gallerySizes;img.srcset=set;img.src=url;
+ const ready=typeof img.decode==='function'?img.decode():new Promise((resolve,reject)=>{
+  if(img.complete){img.naturalWidth?resolve():reject();return}
+  img.onload=resolve;img.onerror=reject;
+ });
+ sceneCache.set(cacheKey,ready);
+ ready.catch(()=>sceneCache.delete(cacheKey));
+ if(sceneCache.size>9)sceneCache.delete(sceneCache.keys().next().value);
+ return ready;
+}
+let revealAnimation;
+
 async function chooseScene(button){
  const next=button.dataset.counter;const seq=++sceneToken;if(next===sceneKey)return;
  const s=counterScenes[next],url='assets/'+s.image+'.webp';
- const preload=new Image();preload.src=url;try{await preload.decode()}catch{return}
+ try{await prepareScene(next)}catch{return}
  if(seq!==sceneToken)return;
  sceneKey=next;
  counterTabs.forEach(x=>x.setAttribute('aria-pressed',String(x===button)));
  counterImage.closest('[data-plate]').dataset.plate=next;
- counterImage.width=s.w;counterImage.height=s.h;counterImage.alt=s.alt;counterImage.src=url;
+ counterImage.width=s.w;counterImage.height=s.h;counterImage.alt=s.alt;counterImage.sizes=gallerySizes;counterImage.srcset=galleryVariants[next]||'';counterImage.src=url;
  const head=document.querySelector('#hero-title');[...head.children].forEach((x,i)=>x.textContent=s.words[i]);
  document.querySelector('#hero-note').textContent=s.note;
  document.querySelector('#stage-caption').textContent=s.caption;
  const shopLink=document.querySelector('#stage-shop');shopLink.dataset.stageCategory=s.filter;shopLink.textContent=s.ask;
  document.querySelector('#stage-announcement').textContent=s.announce;
 
- counterImage.classList.remove('fresh-crop');void counterImage.offsetWidth;counterImage.classList.add('fresh-crop');
+ revealAnimation?.cancel();
+ if(!reducedGallery.matches&&counterImage.animate){
+  revealAnimation=counterImage.animate([{opacity:.83,transform:'scale(1.025)'},{opacity:1,transform:'none'}],{duration:560,easing:'cubic-bezier(.16,1,.3,1)'});
+ }
 }
 counterTabs.forEach((button,i)=>{
  button.addEventListener('click',()=>chooseScene(button));
+ function warm(){
+  if(button.dataset.counter!==sceneKey&&!navigator.connection?.saveData)prepareScene(button.dataset.counter,true).catch(()=>{});
+ }
+ button.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')warm()});
+ button.addEventListener('focus',warm);
  button.addEventListener('keydown',event=>{
   const n=counterTabs.length,keys={ArrowRight:(i+1)%n,ArrowLeft:(i+n-1)%n,Home:0,End:n-1};
   if(!(event.key in keys))return;
   event.preventDefault();counterTabs[keys[event.key]].focus({preventScroll:true});chooseScene(counterTabs[keys[event.key]]);
  });
 });
-const stage=document.querySelector('.salt-stage');let pointer=null;
+const stage=document.querySelector('.salt-stage');let pointer=null,dragFrame=0,pull=0;
 stage.addEventListener('pointerdown',event=>{
  if(!event.isPrimary||event.button!==0||event.target.closest('a,button'))return;
  pointer={id:event.pointerId,x:event.clientX,y:event.clientY,moved:false};
@@ -130,13 +161,19 @@ stage.addEventListener('pointermove',event=>{
  const dx=event.clientX-pointer.x,dy=event.clientY-pointer.y;
  if(Math.abs(dx)>13&&Math.abs(dx)>1.2*Math.abs(dy))pointer.moved=true;
  if(pointer.moved){
-  stage.classList.add('counter-dragging');
-  stage.style.setProperty('--pull',Math.max(-38,Math.min(38,dx*.19))+'px');
+  if(!reducedGallery.matches){
+   pull=Math.max(-38,Math.min(38,dx*.19));
+   if(!dragFrame)dragFrame=requestAnimationFrame(()=>{
+    dragFrame=0;if(!pointer)return;
+    stage.classList.add('counter-dragging');stage.style.setProperty('--pull',pull+'px');
+   });
+  }
  }
 });
 function releaseCounter(event,apply){
  if(!pointer||pointer.id!==event.pointerId)return;
  const dx=event.clientX-pointer.x,dy=event.clientY-pointer.y;
+ if(dragFrame){cancelAnimationFrame(dragFrame);dragFrame=0;}
  stage.classList.remove('counter-dragging');stage.style.removeProperty('--pull');pointer=null;
  if(!apply||Math.abs(dx)<50||Math.abs(dx)<1.3*Math.abs(dy))return;
  const i=counterTabs.findIndex(b=>b.dataset.counter===sceneKey);

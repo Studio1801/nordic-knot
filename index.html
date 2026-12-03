@@ -8,13 +8,12 @@
 <meta name="description" content="Handmade Scandinavian pretzels, braids and platters. Explore the Nordic-Knot menu and plan your next pickup.">
 <title>Nordic-Knot | The Salt Counter</title>
 <link rel="icon" href="assets/knot.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="salt-counter.css">
 <link rel="stylesheet" href="bakery-floor.css?v=4">
-<script src="site.js?v=4" defer></script>
+<link rel="stylesheet" href="media.css?v=5">
+<script src="site.js?v=5" defer></script>
 <script src="bakery-floor.js?v=4" defer></script>
 </head>
 <body>
@@ -27,7 +26,7 @@
  </nav>
  <section class="salt-stage" aria-labelledby="hero-title">
   <div class="salt-plate" data-plate="salt">
-   <img id="hero-food" src="assets/salt-fall.webp" alt="Coarse salt falling over a stack of glossy Nordic-Knot pretzels" width="980" height="1470" fetchpriority="high" draggable="false">
+   <img id="hero-food" src="assets/salt-fall.webp" srcset="assets/salt-fall-mobile.webp 640w, assets/salt-fall.webp 980w" sizes="(max-width: 680px) 100vw, 73vw" alt="Coarse salt falling over a stack of glossy Nordic-Knot pretzels" width="980" height="1470" fetchpriority="high" draggable="false">
   </div>
   <div class="stage-copy">
    <p class="stage-kicker">SCANDINAVIAN FOR PRETZEL</p>
@@ -39,9 +38,9 @@
   <div class="stage-marginalia"><p class="stage-caption" id="stage-caption">THE TRADITIONAL KNOT</p><span class="counter-hint" aria-hidden="true"><svg viewBox="0 0 32 12" width="30" height="12" fill="none"><path d="M2 6h28M2 6l4-4M2 6l4 4M30 6l-4-4M30 6l-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg> <span class="hint-touch">Swipe to explore</span><span class="hint-mouse">Drag to explore</span></span></div>
  </section>
  <div class="counter" role="group" aria-label="Explore the bakery counter" aria-describedby="counter-guide">
-  <button class="counter-tab" data-counter="salt" aria-pressed="true"><img src="assets/salted-small.webp" alt="" width="144" height="108"><span><strong>The Salted</strong><small>THE ORIGINAL KNOT</small></span></button>
-  <button class="counter-tab" data-counter="flake" aria-pressed="false"><img src="assets/croissant.webp" alt="" width="144" height="108"><span><strong>The Flaky</strong><small>PRETZEL CROISSANTS</small></span></button>
-  <button class="counter-tab" data-counter="table" aria-pressed="false"><img src="assets/charcuterie.webp" alt="" width="144" height="108"><span><strong>The Loaded</strong><small>BRAIDS &amp; BOARDS</small></span></button>
+  <button class="counter-tab" data-counter="salt" aria-pressed="true"><img src="assets/thumb-salted.webp" alt="" width="208" height="154" decoding="async"><span><strong>The Salted</strong><small>THE ORIGINAL KNOT</small></span></button>
+  <button class="counter-tab" data-counter="flake" aria-pressed="false"><img src="assets/thumb-croissant.webp" alt="" width="208" height="154" decoding="async"><span><strong>The Flaky</strong><small>PRETZEL CROISSANTS</small></span></button>
+  <button class="counter-tab" data-counter="table" aria-pressed="false"><img src="assets/thumb-board.webp" alt="" width="208" height="154" decoding="async"><span><strong>The Loaded</strong><small>BRAIDS &amp; BOARDS</small></span></button>
  </div>
  <p class="sr-only" id="counter-guide">Choose a bake to change the main photograph. You can also use the arrow keys when a bake is focused.</p>
  <div id="stage-announcement" class="sr-only" aria-live="polite"></div>
@@ -49,7 +48,7 @@
 <main id="main">
  <section class="table-spread tasting" id="gathering" aria-labelledby="table-title">
   <figure class="table-image tasting-image" data-bite="overview">
-   <img src="assets/table-feast.webp" alt="Nordic-Knot grazing board with salted pretzel braid, mustard, olives, grapes, cured meats and cheeses" loading="lazy" width="1450" height="1088">
+   <img src="assets/table-feast.webp" alt="Nordic-Knot grazing board with salted pretzel braid, mustard, olives, grapes, cured meats and cheeses" loading="lazy" decoding="async" width="1450" height="1088">
    <div class="tasting-points" role="group" aria-label="Explore the grazing board">
     <button class="taste-pin" type="button" data-bite-trigger="braid" aria-pressed="false" aria-controls="bite-detail"><span class="pin-plus" aria-hidden="true"></span><span class="pin-word">The braid</span></button>
     <button class="taste-pin" type="button" data-bite-trigger="dip" aria-pressed="false" aria-controls="bite-detail"><span class="pin-plus" aria-hidden="true"></span><span class="pin-word">The dip</span></button>
@@ -94,7 +93,7 @@
      <p id="occasion-feedback" role="status" class="occasion-feedback"></p>
      <button type="button" data-open-ticket id="occasion-open" class="plain-action" hidden>View pickup list</button>
     </div>
-    <img id="occasion-photo" width="600" height="600" src="assets/salted.webp" alt="A pile of glazed, salted Nordic-Knot pretzels" loading="lazy">
+    <img id="occasion-photo" width="600" height="600" src="assets/salted.webp" alt="A pile of glazed, salted Nordic-Knot pretzels" loading="lazy" decoding="async">
    </div>
   </div>
  </section>
@@ -123,7 +122,7 @@
  </section>
  <section class="method" id="craft">
   <div class="shell method-inner">
-   <div class="method-intro"><figure class="method-photo"><img src="assets/variety-tray.webp" alt="Salted, seeded, and cheese-topped Nordic-Knot pretzels in a parchment-lined basket" loading="lazy" width="750" height="563"></figure><p class="mono kicker">FROM GRAIN TO GLAZE</p><h2>Slow dough.<br>Hot oven.</h2></div>
+   <div class="method-intro"><figure class="method-photo"><img src="assets/variety-tray.webp" alt="Salted, seeded, and cheese-topped Nordic-Knot pretzels in a parchment-lined basket" loading="lazy" decoding="async" width="750" height="563"></figure><p class="mono kicker">FROM GRAIN TO GLAZE</p><h2>Slow dough.<br>Hot oven.</h2></div>
    <ol class="method-list">
     <li><span class="mono">01 / MILL</span><div><h3>Start with the grain.</h3><p>Organic ingredients and hand-milled grains are the starting point for every batch.</p></div></li>
     <li><span class="mono">02 / REST</span><div><h3>Give the dough time.</h3><p>A slow, cold ferment develops flavor before the dough is shaped by hand.</p></div></li>
@@ -133,7 +132,7 @@
   </div>
  </section>
  <section class="trade" id="wholesale">
-  <div class="shell trade-inner"><img src="assets/gift.webp" alt="Nordic-Knot pretzel assortment with four dips packed into a gift box" loading="lazy" width="1200" height="1320"><div><p class="mono kicker">WHOLESALE &amp; CATERING</p><h2>Make it a regular thing.</h2><p>Run a cafe, brewery or shop? Planning an office party or a larger gathering? Tell Nordic-Knot what you need, when you need it and roughly how many people you're feeding.</p><a class="button secondary" href="mailto:info@nordic-knot.com?subject=Nordic-Knot%20wholesale%20or%20catering">Ask the bakery</a></div></div>
+  <div class="shell trade-inner"><img src="assets/gift.webp" alt="Nordic-Knot pretzel assortment with four dips packed into a gift box" loading="lazy" decoding="async" width="1200" height="1320"><div><p class="mono kicker">WHOLESALE &amp; CATERING</p><h2>Make it a regular thing.</h2><p>Run a cafe, brewery or shop? Planning an office party or a larger gathering? Tell Nordic-Knot what you need, when you need it and roughly how many people you're feeding.</p><a class="button secondary" href="mailto:info@nordic-knot.com?subject=Nordic-Knot%20wholesale%20or%20catering">Ask the bakery</a></div></div>
  </section>
  <section class="shell faq" id="pickup-info">
   <div><p class="mono kicker">PICKUP &amp; GOOD TO KNOW</p><h2>Before you go.</h2></div>
