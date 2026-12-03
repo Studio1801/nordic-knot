@@ -71,10 +71,54 @@ function renderProducts(){
   return `<article class="product ${p.img?"has-photo":"text-product"}">${img}<div class="product-copy"><h3>${p.name}</h3><p>${p.desc}</p>${available?'':`<span class="product-meta">Choose a later Saturday</span>`}</div><div class="product-actions"><small>${p.price}</small>${btn}</div></article>`;
  }).join('');
 }
+const usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2,minimumFractionDigits:0});
+function guidePrice(item){
+ const fact=item.price.match(/^(From )?\$(\d[\d,]*(?:\.\d{1,2})?)$/i);
+ return fact?{from:!!fact[1],cents:Math.round(Number(fact[2].replaceAll(',',''))*100)}:null;
+}
+function ticketTotal(list){
+ let cents=0,from=false;
+ for(const p of list){
+  const price=guidePrice(p);if(!price)return null;
+  cents+=price.cents*cart[p.id];from||=price.from;
+ }
+ return {from,cents};
+}
 function renderCart(){
  const list=Object.keys(cart).map(id=>products.find(p=>p.id===id));
- document.querySelectorAll('[data-cart-count]').forEach(s=>s.textContent=num());
- cartBody.innerHTML=`<p class="mono">${full(saturdays[chosen])}</p>`+(list.length?`<ul class="cart-items">${list.map(p=>`<li><div><strong>${p.name}</strong><p>${isReady(p)?p.price:'Needs a later Saturday'}</p></div>${quantity(p,'cart')}</li>`).join('')}</ul>`:`<p>Your pickup list is empty. Add something from the menu to plan your bake.</p><button class="button secondary" data-close>Back to menu</button>`)+`<div class="cart-footer"><p>Nothing has been ordered. Your list stays here. Choose your items again in the live Square store, where pickup, stock and prices are confirmed.</p><a class="button primary" href="${STORE}" target="_blank" rel="noopener">Order on Nordic-Knot’s Square store</a>${list.length?'<button class="button secondary" data-copy>Copy pickup list</button>':''}</div>`;
+ const count=num();
+ const blocked=list.filter(p=>!isReady(p));
+ const nextDate=blocked.length?saturdays.findIndex(d=>list.every(p=>(+d-base)/DAY>=p.lead)):-1;
+ const total=list.length?ticketTotal(list):null;
+ document.querySelectorAll('[data-cart-count]').forEach(s=>s.textContent=count);
+ const dayOptions=saturdays.map((d,i)=>`<button type="button" data-ticket-date="${i}" aria-pressed="${i===chosen}" aria-label="${full(d)}"><span>${month(d)}</span><b>${d.getUTCDate()}</b></button>`).join('');
+ const lineItems=list.map(p=>`<li><div><strong>${p.name}</strong><p>${p.price} each</p>${isReady(p)?'':'<p class="ticket-line-warning">Needs a later Saturday</p>'}</div>${quantity(p,'cart')}</li>`).join('');
+ const chooseNext=blocked.length?(nextDate>=0?`<button class="button primary" type="button" data-ticket-date="${nextDate}" data-ticket-next>Plan for ${short(saturdays[nextDate])}</button>`:'<button class="button primary" type="button" data-ticket-menu>Review the menu</button>'):'';
+ const storeAction=`<a class="button primary" href="${STORE}" target="_blank" rel="noopener">Open the Square store</a>`;
+ cartBody.innerHTML=`
+  <div class="ticket-scroll">
+   <div class="ticket-date-block"><p class="ticket-label">01 / PICKUP DAY</p><h3>${full(saturdays[chosen])}</h3><div class="ticket-date-grid" role="group" aria-label="Change pickup date">${dayOptions}</div></div>
+   <div class="ticket-lines"><div class="ticket-lines-head"><p class="ticket-label">02 / WHAT'S IN THE BAG</p><span>${count} ${count===1?'selection':'selections'}</span></div>
+   ${list.length?`<ul class="cart-items">${lineItems}</ul>`:`<div class="ticket-empty"><img src="assets/knot.svg" width="48" height="39" alt=""><h3>Room for knots.</h3><p>Pick something from the menu or start with a tasting pairing.</p><button class="button secondary" type="button" data-ticket-menu>Browse the menu</button></div>`}</div>
+  </div>
+  <div class="ticket-finish">
+   ${total?`<div class="ticket-subtotal"><span>Guide subtotal</span><strong>${total.from?'From ':''}${usd.format(total.cents/100)}</strong></div>`:''}
+   ${blocked.length?'<p class="ticket-alert">Some selections need more notice. Pick a later Saturday or remove them from the list.</p>':''}
+   <p>No order has been placed. Confirm items, prices, and pickup separately in Nordic-Knot’s Square store.</p>
+   ${list.length?(blocked.length?chooseNext:storeAction):''}
+   ${list.length?'<button class="ticket-copy" type="button" data-copy>Copy pickup list</button>':''}
+  </div>`;
+}
+function changePickupDate(index,target){
+ if(!Number.isInteger(index)||!saturdays[index])return;
+ chosen=index;
+ write('nordic-knot-date-v1',+saturdays[chosen]);
+ renderDates();renderProducts();renderCart();paintBite(false);
+ document.dispatchEvent(new Event('nordic:datechange'));
+ const container=target==='ticket'?cartBody:dates;
+ const selector=target==='ticket'?'.ticket-date-grid [data-ticket-date]':'[data-date]';
+ [...container.querySelectorAll(selector)][chosen]?.focus({preventScroll:true});
+ if(target==='ticket')document.querySelector('#ticket-status').textContent='Pickup plan set for '+full(saturdays[chosen])+'.';
 }
 function render(){renderDates();renderFilters();renderProducts();renderCart()}
 function setCategory(next){category=next;renderFilters();renderProducts()}
@@ -235,7 +279,13 @@ document.addEventListener('click',async e=>{
  if(b.hasAttribute('data-open-demo')){renderDemo();demo.showModal();return}
  if(b.hasAttribute('data-open-policy')){policy.showModal();return}
  if(b.hasAttribute('data-close')){b.closest('dialog').close();return}
- if(b.hasAttribute('data-date')){chosen=+b.dataset.date;write('nordic-knot-date-v1',+saturdays[chosen]);renderDates();renderProducts();renderCart();paintBite(false);document.dispatchEvent(new Event('nordic:datechange'));dates.querySelector(`[data-date="${chosen}"]`).focus({preventScroll:true});return}
+ if(b.hasAttribute('data-ticket-menu')){
+  ticket.close();
+  const active=filters.querySelector('[aria-pressed="true"]');
+  document.querySelector('#menu').scrollIntoView();active?.focus({preventScroll:true});return;
+ }
+ if(b.hasAttribute('data-ticket-date')){changePickupDate(+b.dataset.ticketDate,'ticket');return}
+ if(b.hasAttribute('data-date')){changePickupDate(+b.dataset.date,'menu');return}
  if(b.hasAttribute('data-filter')){setCategory(b.dataset.filter);filters.querySelector(`[data-filter="${category}"]`).focus({preventScroll:true});return}
  if(b.hasAttribute('data-change')){
   const id=b.dataset.change,p=products.find(o=>o.id===id),delta=+b.dataset.delta;
@@ -245,6 +295,7 @@ document.addEventListener('click',async e=>{
   write('nordic-knot-pickup-v1',cart);renderProducts();renderCart();
   restore(b,b.dataset.key.endsWith('-down')&&!n?b.dataset.key.replace('-down','-up'):b.dataset.key);
   if(!ticket.open)flash(delta>0?'Added '+p.name:'Updated pickup list');
+  else document.querySelector('#ticket-status').textContent=n?p.name+', quantity '+n+'.':p.name+' removed.';
   return;
  }
  if(b.hasAttribute('data-copy')){

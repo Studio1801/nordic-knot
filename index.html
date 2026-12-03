@@ -13,7 +13,8 @@
 <link rel="stylesheet" href="salt-counter.css">
 <link rel="stylesheet" href="bakery-floor.css?v=4">
 <link rel="stylesheet" href="media.css?v=5">
-<script src="site.js?v=5" defer></script>
+<link rel="stylesheet" href="counter-ticket.css?v=7">
+<script src="site.js?v=7" defer></script>
 <script src="bakery-floor.js?v=4" defer></script>
 </head>
 <body>
@@ -58,7 +59,7 @@
   </figure>
   <div class="table-copy tasting-copy">
    <p class="mono kicker">THE TASTING TABLE</p>
-   <h2 id="table-title">Pull up<br>a chair.</h2>
+   <h2 id="table-title">Pull up<br> a chair.</h2>
    <div class="bite-detail" id="bite-detail" aria-live="polite">
     <h3 id="bite-title">Find your first bite.</h3>
     <p id="bite-note">Tap the braid, mustard or grazing spread. Each has something worth bringing home.</p>
@@ -100,8 +101,8 @@
 
  <section class="catalog shell" id="menu" aria-labelledby="menu-title">
   <div class="catalog-heading">
-   <div><p class="mono kicker">PREORDER FOR PICKUP</p><h2 id="menu-title">At the counter.</h2></div>
-   <p>Choose your pickup day, then pick what goes in the bag. Give the bakery a week for a grazing board.</p>
+   <div><p class="mono kicker">THE NORDIC-KNOT BAKE LIST</p><h2 id="menu-title">At the counter.</h2></div>
+   <p>Pick a Saturday, then pick what goes in the bag. Grazing boards need at least a week.</p>
   </div>
   <div class="shop">
    <aside class="pickup" aria-labelledby="pickup-title">
@@ -122,7 +123,7 @@
  </section>
  <section class="method" id="craft">
   <div class="shell method-inner">
-   <div class="method-intro"><figure class="method-photo"><img src="assets/variety-tray.webp" alt="Salted, seeded, and cheese-topped Nordic-Knot pretzels in a parchment-lined basket" loading="lazy" decoding="async" width="750" height="563"></figure><p class="mono kicker">FROM GRAIN TO GLAZE</p><h2>Slow dough.<br>Hot oven.</h2></div>
+   <div class="method-intro"><figure class="method-photo"><img src="assets/variety-tray.webp" alt="Salted, seeded, and cheese-topped Nordic-Knot pretzels in a parchment-lined basket" loading="lazy" decoding="async" width="750" height="563"></figure><p class="mono kicker">FROM GRAIN TO GLAZE</p><h2>Slow dough.<br> Hot oven.</h2></div>
    <ol class="method-list">
     <li><span class="mono">01 / MILL</span><div><h3>Start with the grain.</h3><p>Organic ingredients and hand-milled grains are the starting point for every batch.</p></div></li>
     <li><span class="mono">02 / REST</span><div><h3>Give the dough time.</h3><p>A slow, cold ferment develops flavor before the dough is shaped by hand.</p></div></li>
@@ -148,8 +149,9 @@
  <div class="shell footer-main"><div><a class="wordmark" href="#top"><img src="assets/knot.svg" alt="" width="34" height="31"><span>Nordic-Knot</span></a><p>Hand-shaped in Northern Virginia.</p></div><div><a href="https://www.nordic-knot.com/s/order">Live online store</a><a href="mailto:info@nordic-knot.com">Email the bakery</a><a href="https://www.instagram.com/nordic.knot/">Instagram</a></div><div><button data-open-demo>Bake sheet demo</button><button data-open-policy>Preview privacy and terms</button><span class="mono">PRIVATE CONCEPT BY STUDIO 1801</span><span class="image-credit">Salted stack photography: <a href="https://www.east27creative.com/post/client-spotlight-with-a-twist-an-interview-with-nordic-knot">Jennifer Heffner / East 27 Creative</a>.</span></div></div>
 </footer>
 <dialog class="cart-dialog" id="ticket-dialog" aria-labelledby="ticket-title">
- <div class="dialog-head"><div><p class="mono kicker">PICKUP PLANNER</p><h2 id="ticket-title">Your bake list.</h2></div><button class="close" data-close aria-label="Close pickup list">Close</button></div>
+ <div class="dialog-head ticket-head"><div><p class="mono kicker">NORDIC-KNOT / PICKUP PLANNER</p><h2 id="ticket-title">The bake ticket.</h2></div><button class="close" data-close aria-label="Close pickup list" autofocus>Close</button></div>
  <div id="cart-body" class="dialog-body"></div>
+ <span id="ticket-status" class="sr-only" role="status"></span>
 </dialog>
 <dialog class="wide-dialog" id="demo-dialog" aria-labelledby="demo-title">
  <div class="dialog-head"><div><p class="mono kicker">STUDIO 1801 / SAMPLE DATA ONLY</p><h2 id="demo-title">The bake sheet.</h2></div><button class="close" data-close aria-label="Close bake sheet">Close</button></div>

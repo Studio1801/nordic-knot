@@ -1,0 +1,84 @@
+/* The Saturday ticket connects the photographed counter to the ordering flow. */
+.pickup{background:#e7edf9;border-top:3px solid var(--blue)}
+.pickup h3{font:700 clamp(1.9rem,3vw,2.65rem)/.95 var(--head);letter-spacing:.005em}
+.ticket-top .mono,.ticket-label{font-size:.75rem;font-weight:700;letter-spacing:.11em;color:var(--blue)}
+.pickup .dates{gap:.3rem}
+.pickup .date{min-height:58px;background:#f9fbff;border-color:#abb8d4}
+.pickup .date[aria-pressed="true"]{background:var(--blue);border-color:var(--blue)}
+.pickup .date-note{min-height:0;margin:.8rem 0 .5rem}
+.product h3{line-height:1.12}
+.products{align-items:stretch}
+.product.has-photo{align-self:stretch;grid-template-rows:auto 1fr;align-content:stretch}
+.product.has-photo .product-actions{align-self:end}
+.product-image{display:block}
+.ticket-toggle [data-cart-count],.mobile-counter [data-cart-count]{font-variant-numeric:tabular-nums}
+.cart-dialog{--ticket-paper:#fbfaf6;--ticket-ink:#18213a;background:var(--ticket-paper);color:var(--ticket-ink);overflow:hidden;max-width:min(510px,100%);max-height:100dvh;height:100dvh}
+.cart-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr);animation:ticket-arrive .35s cubic-bezier(.16,1,.3,1) both}
+@keyframes ticket-arrive{from{opacity:.85;transform:translateX(1rem)}to{opacity:1;transform:none}}
+.cart-dialog .ticket-head{position:static;align-items:center;background:var(--blue);color:#fff;padding:1rem clamp(1rem,4vw,1.85rem);border:0}
+.cart-dialog .ticket-head h2{font:700 clamp(2.65rem,5.8vw,3.95rem)/.84 var(--head);letter-spacing:.005em}
+.cart-dialog .ticket-head .kicker{color:#dce6ff;font-weight:700;font-size:.68rem;letter-spacing:.12em;margin-bottom:.46rem}
+.cart-dialog .ticket-head .close{border-color:rgba(255,255,255,.76);color:white}
+.cart-dialog .ticket-head .close:hover{background:#fff;color:var(--blue)}
+.cart-dialog .ticket-head .close:focus-visible{outline-color:var(--gold)}
+.cart-dialog .dialog-body{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;padding:0;overflow:hidden}
+.ticket-scroll{overflow:auto;overscroll-behavior:contain;padding:1.35rem clamp(1rem,3.5vw,1.85rem) .7rem}
+.ticket-date-block h3{font:700 clamp(1.7rem,4.6vw,2.3rem)/1.04 var(--head);margin:.2rem 0 .65rem;letter-spacing:.005em}
+.ticket-date-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.33rem}
+.ticket-date-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.16rem;min-height:53px;min-width:0;border:1px solid #b4bdd0;border-radius:0;background:#fff;line-height:1}
+.ticket-date-grid button:hover{border-color:var(--blue)}
+.ticket-date-grid button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:white}
+.ticket-date-grid span{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase}
+.ticket-date-grid b{font-size:1.2rem;font-variant-numeric:tabular-nums}
+.ticket-lines{margin-top:1.3rem}
+.ticket-lines-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.ticket-lines-head span{font-size:.82rem;color:#485575}
+.ticket-lines .cart-items{margin:.55rem 0 0}
+.ticket-lines .cart-items li{border-top:1px dashed #b0b7c8;grid-template-columns:minmax(0,1fr) auto;gap:.55rem;padding:.7rem 0}
+.ticket-lines .cart-items p{margin:.17rem 0 0;color:#485575;line-height:1.25}
+.ticket-lines .cart-items .ticket-line-warning{color:#773c15;font-weight:700}
+.ticket-lines .quantity button{min-width:41px;min-height:42px;border-color:#8d99b5;background:white}
+.ticket-lines .quantity button:hover:not(:disabled){color:white;background:var(--blue)}
+.ticket-empty{display:grid;justify-items:start;gap:.35rem;padding:.9rem 0 .65rem;border-top:1px dashed #b0b7c8;margin-top:.55rem}
+.ticket-empty img{filter:brightness(.51);object-fit:contain}
+.ticket-empty h3{font:700 2.25rem/.88 var(--head);letter-spacing:.006em}
+.ticket-empty p{max-width:30ch;color:#485575;margin:0}
+.ticket-empty .button{margin-top:.25rem}
+.ticket-finish{padding:.75rem clamp(1rem,3.5vw,1.85rem) max(.88rem,env(safe-area-inset-bottom));display:grid;gap:.43rem;background:#e8eef9;border-top:1px solid #bcc7df}
+.ticket-subtotal{display:flex;align-items:center;justify-content:space-between;gap:.65rem;font-size:.92rem;font-weight:600;font-variant-numeric:tabular-nums}
+.ticket-subtotal strong{font-size:1.18rem;color:var(--blue)}
+.ticket-finish p{font-size:.83rem;line-height:1.35;margin:0!important}
+.ticket-finish .ticket-alert{font-weight:600;color:#773c15}
+.ticket-finish .primary{display:flex;width:100%;min-height:44px;margin-top:.2rem;background:var(--gold);color:#191410}
+.ticket-finish .primary:hover{background:#f9bb39}
+.ticket-copy{background:none;border:0;padding:0;color:var(--blue);font-weight:700;font-size:.87rem;justify-self:center;min-height:40px;text-decoration:underline;text-underline-offset:.23em}
+@media(min-width:366px) and (max-width:680px){
+ .products{row-gap:1.45rem}
+ .product.has-photo{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:.62rem}
+ .product.has-photo .product-copy{margin:0}
+ .product.has-photo .product-actions{display:flex;justify-content:space-between;align-items:center;justify-self:stretch;align-self:end;min-height:44px}
+ .product.has-photo .product-actions small{line-height:1.12;flex:0 1 auto;white-space:normal}
+ .product.has-photo .quantity button{width:42px;min-width:42px;height:44px}
+ .product.has-photo .quantity{flex:none}
+}
+@media(max-width:680px){
+ .cart-dialog{inset:auto 0 0 0;margin:0;width:100%;max-width:none;height:min(84vh,660px);height:min(84dvh,660px);max-height:min(91vh,720px);max-height:min(91dvh,720px);border:0}
+ .cart-dialog[open]{animation:ticket-rise .37s cubic-bezier(.16,1,.3,1) both}
+ @keyframes ticket-rise{from{opacity:.85;transform:translateY(1rem)}to{opacity:1;transform:none}}
+ .ticket-scroll{padding-top:1rem}
+}
+@media(max-width:365px){
+ .product.has-photo .product-actions{justify-self:start}
+ .ticket-lines .cart-items p{font-size:.8rem}
+ .cart-dialog .ticket-head .close{min-width:48px}
+}
+@media(max-height:495px) and (max-width:800px){
+ .cart-dialog{height:98dvh;max-height:98dvh}
+ .cart-dialog .ticket-head{padding-block:.52rem}
+ .cart-dialog .ticket-head h2{font-size:2.2rem}
+ .ticket-finish{gap:.25rem;padding-block:.4rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
+ .ticket-finish .ticket-subtotal{width:100%}
+ .ticket-finish p{flex:1 1 100%;font-size:.75rem}
+ .ticket-finish .primary{width:auto;padding-inline:.6rem;min-height:40px}
+}
+@media(prefers-reduced-motion:reduce){.cart-dialog[open]{animation:none}}
