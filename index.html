@@ -14,8 +14,10 @@
 <link rel="stylesheet" href="bakery-floor.css?v=4">
 <link rel="stylesheet" href="media.css?v=5">
 <link rel="stylesheet" href="counter-ticket.css?v=7">
+<link rel="stylesheet" href="first-tear.css?v=8">
 <script src="site.js?v=7" defer></script>
 <script src="bakery-floor.js?v=4" defer></script>
+<script src="first-tear.js?v=8" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -34,7 +36,7 @@
    <h1 id="hero-title"><span>Malt.</span> <span>Salt.</span> <em>Gone.</em></h1>
    <p id="hero-note" class="stage-note">A glossy crust, coarse salt and that first soft pull. Hand-shaped in Northern Virginia.</p>
    <a id="stage-shop" class="stage-shop" href="#menu" data-stage-category="knots">Shop the knots</a>
-   <a class="stage-table-link" id="stage-table-link" href="#gathering">Taste the board <span aria-hidden="true">+</span></a>
+   <a class="stage-table-link" id="stage-table-link" href="#first-tear">Pull it apart <span aria-hidden="true">+</span></a>
   </div>
   <div class="stage-marginalia"><p class="stage-caption" id="stage-caption">THE TRADITIONAL KNOT</p><span class="counter-hint" aria-hidden="true"><svg viewBox="0 0 32 12" width="30" height="12" fill="none"><path d="M2 6h28M2 6l4-4M2 6l4 4M30 6l-4-4M30 6l-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg> <span class="hint-touch">Swipe to explore</span><span class="hint-mouse">Drag to explore</span></span></div>
  </section>
@@ -47,6 +49,44 @@
  <div id="stage-announcement" class="sr-only" aria-live="polite"></div>
 </header>
 <main id="main">
+ <section class="first-tear" id="first-tear" aria-labelledby="first-tear-title">
+  <div class="first-tear-inner shell">
+   <div class="tear-head">
+    <p class="tear-label">THE EVERYTHING PRETZEL BRAID</p>
+    <h2 id="first-tear-title"><span>Go on.</span> <span>Pull it apart.</span></h2>
+   </div>
+   <figure class="tear-figure">
+    <button type="button" id="tear-control" class="tear-control" aria-label="Pull apart the Everything pretzel braid" aria-describedby="tear-help" aria-controls="tear-pair" aria-expanded="false">
+     <svg class="tear-photo" viewBox="-67 -12 624 523" aria-hidden="true" focusable="false">
+      <defs>
+       <clipPath id="tear-bread-shape"><path d="M70 331C50 324 37 306 21 272 7 251 3 235 10 208 13 182 37 158 65 135 88 107 111 85 144 77 174 60 209 52 248 57 272 55 299 61 322 73 352 62 379 65 399 80 422 96 435 118 446 151 459 168 470 185 470 208 479 237 484 264 475 294 474 326 459 351 437 372 411 399 379 407 350 421 317 433 287 445 244 446 215 445 198 446 171 438 137 438 111 423 92 405 78 389 82 370 94 365 105 357 129 362 148 366 170 360 191 359 220 361 250 359 272 357 303 344 322 335 337 316 347 304 359 288 356 268 348 250 344 237 333 224 316 214 301 204 289 195 280 174 269 160 250 151 231 150 211 149 191 154 172 151 150 157 137 171 123 180 112 192 101 207 97 222 90 244 87 258 89 274 92 304 82 326 70 331Z"/></clipPath>
+       <clipPath id="tear-left-shape"><path d="M0 0H245L238 71 253 94 237 122 250 158 242 217 250 279 240 321 253 361 238 393 250 419 243 490H0Z"/></clipPath>
+       <clipPath id="tear-right-shape"><path d="M245 0H490V490H243L250 419 238 393 253 361 240 321 250 279 242 217 250 158 237 122 253 94 238 71Z"/></clipPath>
+       <image id="tear-source" href="assets/first-tear.webp" x="0" y="0" width="490" height="490"/>
+      </defs>
+      <g class="tear-plate"><circle cx="245" cy="245" r="212" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 6"/><circle cx="245" cy="245" r="200" fill="none" stroke="currentColor" stroke-width="1"/></g>
+      <g class="tear-half tear-half-left" clip-path="url(#tear-left-shape)"><use href="#tear-source" clip-path="url(#tear-bread-shape)"/></g>
+      <g class="tear-half tear-half-right" clip-path="url(#tear-right-shape)"><use href="#tear-source" clip-path="url(#tear-bread-shape)"/></g>
+     </svg>
+     <span class="tear-center" aria-hidden="true"><span>THE RULE</span><strong>Dip it.</strong></span>
+     <span class="tear-badge" aria-hidden="true">Pull here <span>+</span></span>
+    </button>
+    <figcaption id="tear-help">Pull sideways, tap, or press Enter.</figcaption>
+   </figure>
+   <div class="tear-result">
+    <div class="tear-note">
+     <p id="tear-closed-copy">A pretzel big enough to put in the middle of the table. And a very good reason to reach across it.</p>
+     <div class="tear-pair" id="tear-pair" hidden>
+      <p class="tear-label">THE FIRST BITE</p>
+      <h3>Braid + house mustard.</h3>
+      <p>A seeded crust and a sharp, grainy dip. <strong id="tear-price">Guide price: $35 together.</strong></p>
+      <div class="tear-actions"><button class="button primary" id="tear-add" type="button">Add the pairing</button><button class="tear-review" id="tear-review" type="button" data-open-ticket hidden>View bake ticket</button></div>
+     </div>
+    </div>
+    <p id="tear-status" class="tear-status" role="status" data-visible="false"></p>
+   </div>
+  </div>
+ </section>
  <section class="table-spread tasting" id="gathering" aria-labelledby="table-title">
   <figure class="table-image tasting-image" data-bite="overview">
    <img src="assets/table-feast.webp" alt="Nordic-Knot grazing board with salted pretzel braid, mustard, olives, grapes, cured meats and cheeses" loading="lazy" decoding="async" width="1450" height="1088">
