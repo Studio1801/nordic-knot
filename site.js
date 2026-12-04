@@ -22,6 +22,21 @@ const products=[
  ['cranberry','dips','Cranberry Honey Dijon','Sweet and a little spicy. Blended at the bakery.','$7',3,'',140]
 ].map(([id,cat,name,desc,price,lead,img,sq])=>({id,cat,name,desc,price,lead,img,sq}));
 const orderUrl=p=>`${STORE}?item=${p.sq}`;
+// Square item names, so live prices from /api/menu can be matched to the cards above.
+const squareNames={salt:'Traditional Nordic-Knot Pretzel',variety:'Nordic-Knot Pretzel Variety Pack',croissant:'Pretzel Croissants (Plain or Chocolate)',unsalted:'Traditional Nordic-Knot Pretzel, Unsalted',dogs:'Pretzel Dogs',braid:'Braid - Large',everything:'Everything Pretzel - Braid',cinnamon:'Cinnamon Sugar Pretzel - Braid',salmon:'Nordic Smoked Salmon with Everything Braid Platter',char:'Charcuterie Pretzel Braid',minis:'Charcuterie Mini Pretzels',party:'Pretzel Party Box',gift:'Scandinavian SORT GIPT Box',sauce:'Awesome Sauce',mustard:'Mustard',beer:'Beer Cheese',brown:'Brown Sugar and Cinnamon Cream Cheese',whipped:'Whipped Cream Cheese (plain)',cranberry:'Cranberry Honey Dijon'};
+const squish=t=>String(t).toLowerCase().replace(/[^a-z0-9]/g,'');
+const dollars=c=>'$'+(c%100?(c/100).toFixed(2):String(c/100));
+let liveMenu=false;
+function applyLiveMenu(data){
+ if(!Array.isArray(data?.items)||!data.items.length)return false;
+ const byName=new Map(data.items.map(i=>[squish(i.name),i]));
+ for(const p of products){
+  const hit=byName.get(squish(squareNames[p.id]||p.name));
+  p.hidden=!hit;
+  if(hit)p.price=hit.min===hit.max?dollars(hit.min):`${dollars(hit.min)}–${dollars(hit.max)}`;
+ }
+ return true;
+}
 const categories={all:'All bakes',knots:'Knots & pastry',boards:'Braids & boards',gifts:'Boxes & gifts',dips:'Dips'};
 const dates=document.querySelector('#dates'),filters=document.querySelector('#filters'),items=document.querySelector('#products'),countText=document.querySelector('#menu-count'),dateNote=document.querySelector('#date-note'),demo=document.querySelector('#demo-dialog'),policy=document.querySelector('#policy-dialog'),toast=document.querySelector('#toast');
 const DAY=86400000, zone='America/New_York';
@@ -47,15 +62,15 @@ let chosen=Math.max(0,saturdays.findIndex(d=>+d===read('nordic-knot-date-v1',nul
 const isReady=p=>((+saturdays[chosen]-base)/DAY)>=p.lead;
 function renderDates(){
  dates.innerHTML=saturdays.map((d,i)=>`<button class="date" data-date="${i}" aria-pressed="${i===chosen}" aria-label="${full(d)}"><span>${month(d)}</span><b>${d.getUTCDate()}</b></button>`).join('');
- const planned=products.filter(isReady).length;
- dateNote.textContent=`${full(saturdays[chosen])} · ${planned===products.length?'All items have enough lead time':'Some boards need a later Saturday'}`;
+ const shown=products.filter(p=>!p.hidden),planned=shown.filter(isReady).length;
+ dateNote.textContent=`${full(saturdays[chosen])} · ${planned===shown.length?'All items have enough lead time':'Some boards need a later Saturday'}`;
 }
 function renderFilters(){
  filters.innerHTML=Object.entries(categories).map(([k,t])=>`<button data-filter="${k}" aria-pressed="${category===k}">${t}</button>`).join('');
 }
 function renderProducts(){
- const listed=products.filter(p=>category==='all'||p.cat===category);
- countText.textContent=`${listed.length} selections · Guide prices from the live catalog`;
+ const listed=products.filter(p=>!p.hidden&&(category==='all'||p.cat===category));
+ countText.textContent=`${listed.length} selections · ${liveMenu?'Live prices from Square':'Guide prices from the live catalog'}`;
  items.innerHTML=listed.map(p=>{
   const available=isReady(p);
   const img=p.img?`<img class="product-image" src="assets/${p.img}.webp" loading="lazy" alt="" width="240" height="104">`:`<div class="no-image" aria-hidden="true"><img src="assets/knot.svg" alt="" width="38" height="32" style="filter:brightness(.38)"></div>`;
@@ -154,7 +169,7 @@ tasting.querySelectorAll('[data-bite-trigger]').forEach(pin=>pin.addEventListene
  biteKey=biteKey===pin.dataset.biteTrigger?'overview':pin.dataset.biteTrigger;paintBite();
 }));
 biteButton.addEventListener('click',()=>{
- const b=bites[biteKey],rows=(b.items??[]).map(id=>products.find(p=>p.id===id));
+ const b=bites[biteKey],rows=(b.items??[]).map(id=>products.find(p=>p.id===id)).filter(p=>!p.hidden);
  if(!rows.length){
   setCategory('boards');document.querySelector('#menu').scrollIntoView();
   filters.querySelector('[data-filter="boards"]').focus({preventScroll:true});return;
@@ -195,4 +210,5 @@ demo.addEventListener('change',e=>{
  document.querySelector('#demo-open').textContent=r.filter(o=>o.state!=='Handed off').length;
 });
 render();
+fetch('/api/menu').then(r=>r.ok?r.json():null).then(d=>{if(applyLiveMenu(d)){liveMenu=true;renderDates();renderProducts()}}).catch(()=>{});
 try{if(!sessionStorage.getItem('nordic-knot-intro-seen')){intro.showModal();sessionStorage.setItem('nordic-knot-intro-seen','1')}}catch{intro.showModal()}
