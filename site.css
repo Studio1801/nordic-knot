@@ -75,6 +75,7 @@ a{color:inherit;text-underline-offset:.22em}
 .product-actions small{font:500 .78rem/1.2 var(--mono);white-space:nowrap}
 .add,.quantity button{min-width:44px;min-height:44px;background:transparent;border:1px solid var(--ink);font-size:.85rem}
 .add{padding:.25rem .6rem}
+a.add{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}
 .add:not([disabled]):hover,.quantity button:hover{background:var(--ink);color:var(--stone)}
 .add[disabled]{border-color:#85776b;color:#65584f;cursor:default}
 .quantity{display:flex;align-items:center;gap:.36rem}
