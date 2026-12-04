@@ -175,7 +175,8 @@ document.addEventListener('click',async e=>{
  if(b.hasAttribute('data-filter')){setCategory(b.dataset.filter);filters.querySelector(`[data-filter="${category}"]`).focus({preventScroll:true});return}
  if(b.hasAttribute('data-demo-day')){demoDay=+b.dataset.demoDay;renderDemo();demo.querySelector(`[data-demo-day="${demoDay}"]`).focus({preventScroll:true})}
 });
-for(const d of [demo,policy])d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});
+const intro=document.querySelector('#intro-dialog');
+for(const d of [demo,policy,intro])d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});
 let demoDay=0;
 const demoOrders=[
  [{id:'018',title:'Café assortment',knots:32,boards:0,state:'New'},{id:'021',title:'Weekend pickup',knots:12,boards:0,state:'In the oven'},{id:'023',title:'Family gathering',knots:8,boards:1,state:'Packed'}],
@@ -194,3 +195,4 @@ demo.addEventListener('change',e=>{
  document.querySelector('#demo-open').textContent=r.filter(o=>o.state!=='Handed off').length;
 });
 render();
+try{if(!sessionStorage.getItem('nordic-knot-intro-seen')){intro.showModal();sessionStorage.setItem('nordic-knot-intro-seen','1')}}catch{intro.showModal()}
