@@ -144,6 +144,83 @@ summary:hover{color:var(--blue)}
 
 .demo-metrics b.tick{animation:price-tick .38s var(--ease-out)}
 
+
+/* ================= premium layer ================= */
+
+/* ---------- hero entrance: everything arrives in order ---------- */
+@keyframes word-rise{from{opacity:0;transform:translateY(.38em);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+@keyframes rise-soft{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes plate-in{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:none}}
+.motion-ready .salt-plate{animation:plate-in 1.6s var(--ease-out) both}
+.motion-ready .stage-kicker{animation:rise-soft .9s var(--ease-out) .2s both}
+.motion-ready .stage-copy h1>*{animation:word-rise 1.05s var(--ease-out) both;animation-delay:calc(.3s + var(--w,0) * .1s)}
+.stage-copy h1>:nth-child(2){--w:1}.stage-copy h1>:nth-child(3){--w:2}
+.motion-ready .stage-note{animation:rise-soft 1s var(--ease-out) .65s both}
+.motion-ready .stage-shop{animation:rise-soft 1s var(--ease-out) .78s both}
+.motion-ready .stage-marginalia{animation:rise-soft 1s var(--ease-out) .95s both}
+.motion-ready .counter-tab{animation:rise-soft .9s var(--ease-out) both;animation-delay:calc(.85s + var(--w,0) * .08s)}
+.counter-tab:nth-child(2){--w:1}.counter-tab:nth-child(3){--w:2}
+/* switching bakes re-plays the headline */
+.motion-ready .stage-copy h1>.word-in{animation:word-rise .75s var(--ease-out) both;animation-delay:calc(var(--w,0) * .07s)}
+.motion-ready .stage-note.word-in{animation:rise-soft .7s var(--ease-out) .18s both}
+.stage-shop{translate:var(--mx,0) var(--my,0);transition:translate .5s var(--ease-out),background-color var(--t-med)}
+
+/* ---------- scroll reveals ---------- */
+.motion-ready [data-reveal]{opacity:0;transform:translateY(30px);transition:opacity 1s var(--ease-out),transform 1.2s var(--ease-out),filter 1s var(--ease-out);transition-delay:calc(var(--d,0) * 90ms)}
+.motion-ready [data-reveal="head"]{filter:blur(8px);transform:translateY(.25em)}
+.motion-ready [data-reveal].in{opacity:1;transform:none;filter:none}
+
+/* ---------- images arrive softly instead of popping ---------- */
+.motion-ready .product-image:not(.loaded){opacity:0;filter:blur(12px);transform:scale(1.06)}
+.product-image{transition:opacity .7s var(--ease-out),filter .9s var(--ease-out),transform .9s var(--ease-out)}
+
+/* ---------- slow parallax on the method photo while scrolling ---------- */
+@supports (animation-timeline:view()){
+ .method-photo img{animation:drift linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+ @keyframes drift{from{transform:translateY(-8%) scale(1.18)}to{transform:translateY(8%) scale(1.18)}}
+}
+
+/* ---------- Add flies into your order ---------- */
+.fly{position:fixed;z-index:60;width:46px;height:46px;pointer-events:none}
+.fly-dot{width:100%;height:100%;border-radius:50%;background:var(--blue) center/cover no-repeat;box-shadow:0 10px 24px -8px rgba(16,24,80,.55),0 0 0 3px #fff}
+.fly-dot.no-photo{background-image:url(assets/knot.svg);background-size:60%;background-color:var(--blue)}
+
+/* ---------- floating order bar ---------- */
+.order-bar{position:fixed;left:50%;bottom:max(1rem,env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:1rem;min-height:60px;padding:.55rem .6rem .55rem .7rem;border:0;border-radius:999px;background:rgba(17,24,72,.92);color:#fff;box-shadow:0 24px 48px -20px rgba(10,16,60,.7),inset 0 0 0 1px rgba(255,255,255,.08);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);text-align:left;font:inherit;transform:translate(-50%,160%);opacity:0;transition:transform .7s var(--ease-spring),opacity .4s var(--ease-out),box-shadow var(--t-med);translate:var(--mx,0) var(--my,0)}
+.order-bar.show{transform:translate(-50%,0);opacity:1}
+.order-bar:hover{box-shadow:0 28px 56px -18px rgba(10,16,60,.8),inset 0 0 0 1px rgba(255,255,255,.16)}
+.order-bar:active{transform:translate(-50%,0) scale(.98)}
+.ob-count{display:grid;place-items:center;min-width:2.6rem;height:2.6rem;padding:0 .5rem;border-radius:999px;background:var(--gold,#ffcf61);color:#17130f;font:700 1rem/1 var(--mono)}
+.ob-text{display:grid;gap:.1rem;line-height:1.15}
+.ob-text b{font-size:.95rem}
+.ob-text small{font:400 .72rem/1.2 var(--mono);opacity:.75;letter-spacing:.03em}
+.ob-total{font:500 1rem/1 var(--mono);margin-left:.4rem}
+.ob-go{display:inline-flex;align-items:center;gap:.4rem;background:#fff;color:var(--blue);font-weight:700;font-size:.88rem;padding:.65rem 1rem;border-radius:999px;transition:gap var(--t-med) var(--ease-out)}
+.order-bar:hover .ob-go{gap:.7rem}
+.ob-go::after{content:"→"}
+body.bar-on .toast{bottom:calc(60px + 2rem)}
+@media(max-width:650px){
+ .order-bar{left:.75rem;right:.75rem;transform:translateY(160%);justify-content:space-between;gap:.6rem}
+ .order-bar.show{transform:none}
+ .order-bar:active{transform:scale(.98)}
+ .ob-total{display:none}
+}
+
+/* ---------- toast shows how long it will stay ---------- */
+.toast{overflow:hidden}
+.toast::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:100%;background:rgba(255,255,255,.6);transform-origin:left;transform:scaleX(0)}
+.toast.timer::after{animation:toast-timer 3.2s linear forwards}
+@keyframes toast-timer{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+
+/* magnetic pull for the main calls to action */
+.table-copy .button,.trade .button{translate:var(--mx,0) var(--my,0);transition:translate .5s var(--ease-out),transform var(--t-fast) var(--ease-out),background-color var(--t-med),color var(--t-med),background-size var(--t-med) var(--ease-out),box-shadow var(--t-med)}
+
+@media(prefers-reduced-motion:reduce){
+ .motion-ready [data-reveal]{opacity:1;transform:none;filter:none}
+ .motion-ready .product-image:not(.loaded){opacity:1;filter:none;transform:none}
+ .order-bar{transition:opacity .2s}
+}
+
 @media(prefers-reduced-motion:reduce){
  .filter-ink,.date-ink{transition:none}
  .products.entering>.product,.step-in-forward>*,.step-in-back>*,.demo-orders li{animation:none}

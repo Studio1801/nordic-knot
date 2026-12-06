@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#071624">
 <meta name="description" content="Handmade Scandinavian pretzels, braids and platters. Explore the Nordic-Knot menu and plan your next pickup.">
 <title>Nordic-Knot | The Salt Counter</title>
+<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("motion-ready")</script>
 <link rel="icon" href="assets/knot.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,8 +50,8 @@
 <main id="main">
  <section class="catalog shell" id="menu" aria-labelledby="menu-title">
   <div class="catalog-heading">
-   <div><p class="mono kicker">PREORDER FOR PICKUP</p><h2 id="menu-title">At the counter.</h2></div>
-   <p>Add what you’d like and the pickup date sorts itself out. Most bakes need three days. Boards need a week.</p>
+   <div><p class="mono kicker" data-reveal>PREORDER FOR PICKUP</p><h2 id="menu-title" data-reveal="head" style="--d:1">At the counter.</h2></div>
+   <p data-reveal style="--d:2">Add what you’d like and the pickup date sorts itself out. Most bakes need three days. Boards need a week.</p>
   </div>
   <div class="shop">
    <aside class="pickup" aria-labelledby="pickup-title">
@@ -72,12 +73,12 @@
  </section>
  <section class="method" id="craft">
   <div class="shell method-inner">
-   <div class="method-intro"><figure class="method-photo"><img src="assets/variety-tray.webp" alt="Salted, seeded, and cheese-topped Nordic-Knot pretzels in a parchment-lined basket" loading="lazy" width="750" height="563"></figure><p class="mono kicker">FROM GRAIN TO GLAZE</p><h2>Slow dough.<br>Hot oven.</h2></div>
+   <div class="method-intro"><figure class="method-photo" data-reveal><img src="assets/variety-tray.webp" alt="Salted, seeded, and cheese-topped Nordic-Knot pretzels in a parchment-lined basket" loading="lazy" width="750" height="563"></figure><p class="mono kicker" data-reveal style="--d:1">FROM GRAIN TO GLAZE</p><h2 data-reveal="head" style="--d:2">Slow dough.<br> Hot oven.</h2></div>
    <ol class="method-list">
-    <li><span class="mono">01&ensp;MILL</span><div><h3>Start with the grain.</h3><p>Organic ingredients and hand-milled grains are the starting point for every batch.</p></div></li>
-    <li><span class="mono">02&ensp;REST</span><div><h3>Give the dough time.</h3><p>A slow, cold ferment develops flavor before the dough is shaped by hand.</p></div></li>
-    <li><span class="mono">03&ensp;DIP</span><div><h3>Make it a pretzel.</h3><p>A traditional lye bath gives the knots their deep color and familiar bite.</p></div></li>
-    <li><span class="mono">04&ensp;BAKE</span><div><h3>Finish to order.</h3><p>Into the oven for your pickup day. Best enjoyed the day they're baked.</p></div></li>
+    <li data-reveal style="--d:0"><span class="mono">01&ensp;MILL</span><div><h3>Start with the grain.</h3><p>Organic ingredients and hand-milled grains are the starting point for every batch.</p></div></li>
+    <li data-reveal style="--d:1"><span class="mono">02&ensp;REST</span><div><h3>Give the dough time.</h3><p>A slow, cold ferment develops flavor before the dough is shaped by hand.</p></div></li>
+    <li data-reveal style="--d:2"><span class="mono">03&ensp;DIP</span><div><h3>Make it a pretzel.</h3><p>A traditional lye bath gives the knots their deep color and familiar bite.</p></div></li>
+    <li data-reveal style="--d:3"><span class="mono">04&ensp;BAKE</span><div><h3>Finish to order.</h3><p>Into the oven for your pickup day. Best enjoyed the day they're baked.</p></div></li>
    </ol>
   </div>
  </section>
@@ -92,9 +93,9 @@
    <figcaption class="tasting-photo-caption">The Nordic-Knot grazing board</figcaption>
   </figure>
   <div class="table-copy tasting-copy">
-   <p class="mono kicker">TAP THE BOARD TO EXPLORE</p>
-   <h2 id="table-title">Pull up<br>a chair.</h2>
-   <div class="bite-detail" id="bite-detail" aria-live="polite">
+   <p class="mono kicker" data-reveal>TAP THE BOARD TO EXPLORE</p>
+   <h2 id="table-title" data-reveal="head" style="--d:1">Pull up<br> a chair.</h2>
+   <div class="bite-detail" id="bite-detail" data-reveal style="--d:2" aria-live="polite">
     <h3 id="bite-title">Find your first bite.</h3>
     <p id="bite-note">Start with a salted braid, dip it in grainy mustard, then pass the board around.</p>
    </div>
@@ -104,15 +105,15 @@
   </div>
  </section>
  <section class="trade" id="wholesale">
-  <div class="shell trade-inner"><img src="assets/gift.webp" alt="Nordic-Knot pretzel assortment with four dips packed into a gift box" loading="lazy" width="1200" height="1320"><div><p class="mono kicker">WHOLESALE &amp; CATERING</p><h2>Make it a regular thing.</h2><p>Run a cafe, brewery or shop? Planning an office party or a larger gathering? Tell Nordic-Knot what you need, when you need it and roughly how many people you're feeding.</p><a class="button secondary" href="mailto:info@nordic-knot.com?subject=Nordic-Knot%20wholesale%20or%20catering">Ask the bakery</a></div></div>
+  <div class="shell trade-inner"><img data-reveal src="assets/gift.webp" alt="Nordic-Knot pretzel assortment with four dips packed into a gift box" loading="lazy" width="1200" height="1320"><div data-reveal style="--d:1"><p class="mono kicker">WHOLESALE &amp; CATERING</p><h2>Make it a regular thing.</h2><p>Run a cafe, brewery or shop? Planning an office party or a larger gathering? Tell Nordic-Knot what you need, when you need it and roughly how many people you're feeding.</p><a class="button secondary" href="mailto:info@nordic-knot.com?subject=Nordic-Knot%20wholesale%20or%20catering">Ask the bakery</a></div></div>
  </section>
  <section class="shell faq" id="pickup-info">
-  <div><p class="mono kicker">PICKUP &amp; GOOD TO KNOW</p><h2>Before you go.</h2></div>
+  <div><p class="mono kicker" data-reveal>PICKUP &amp; GOOD TO KNOW</p><h2 data-reveal="head" style="--d:1">Before you go.</h2></div>
   <div>
-   <details open><summary>Where do I pick up?</summary><p>Orders wait in the Nordic-Knot pickup cabinet at Old Town Coffee, 315 Spring St, Herndon, VA, on your scheduled pickup day. Nordic-Knot does not have its own walk-in storefront, so check your Square order confirmation for the date before heading out.</p></details>
-   <details><summary>How far ahead should I order?</summary><p>Most bakes need three days and boards need a week. The menu shows the order-by date for each item, and your pickup date moves later on its own if something needs more notice. For short-notice requests, email the bakery.</p></details>
-   <details><summary>How do I reheat a pretzel?</summary><p>Unsalted knots are a good option for keeping a stash. See the bakery's <a href="https://www.nordic-knot.com/reheat-instructions">reheating instructions</a>.</p></details>
-   <details><summary>What if I need to reschedule?</summary><p>The live shop says orders cannot be refunded or canceled. For rescheduling options, contact <a href="mailto:info@nordic-knot.com">info@nordic-knot.com</a>.</p></details>
+   <details open data-reveal style="--d:0"><summary>Where do I pick up?</summary><p>Orders wait in the Nordic-Knot pickup cabinet at Old Town Coffee, 315 Spring St, Herndon, VA, on your scheduled pickup day. Nordic-Knot does not have its own walk-in storefront, so check your Square order confirmation for the date before heading out.</p></details>
+   <details data-reveal style="--d:1"><summary>How far ahead should I order?</summary><p>Most bakes need three days and boards need a week. The menu shows the order-by date for each item, and your pickup date moves later on its own if something needs more notice. For short-notice requests, email the bakery.</p></details>
+   <details data-reveal style="--d:2"><summary>How do I reheat a pretzel?</summary><p>Unsalted knots are a good option for keeping a stash. See the bakery's <a href="https://www.nordic-knot.com/reheat-instructions">reheating instructions</a>.</p></details>
+   <details data-reveal style="--d:3"><summary>What if I need to reschedule?</summary><p>The live shop says orders cannot be refunded or canceled. For rescheduling options, contact <a href="mailto:info@nordic-knot.com">info@nordic-knot.com</a>.</p></details>
   </div>
  </section>
 </main>
@@ -135,6 +136,7 @@
 <dialog id="policy-dialog" aria-labelledby="policy-title">
  <div class="dialog-head"><h2 id="policy-title">Website preview</h2><button class="close" data-close aria-label="Close privacy and terms">Close</button></div><div class="dialog-body"><h3>Privacy</h3><p>This preview does not send or store your name, email, phone or payment details. Your order and pickup date are kept in this browser only. Square and any email you choose to send are separate services.</p><h3>Ordering terms</h3><p>The bakery's live Square shop is the source for final prices, allergens, availability, pickup details and terms. Placing an order here shows a preview. No orders or payments are accepted yet.</p><p><a href="https://www.nordic-knot.com/s/order">Read the live store's ordering information</a></p></div>
 </dialog>
+<button class="order-bar" id="order-bar" data-open-order aria-label="Review your order" tabindex="-1"><span class="ob-count" data-count>0</span><span class="ob-text"><b>Your order</b><small id="ob-when"></small></span><span class="ob-total" id="ob-total">$0</span><span class="ob-go">Review</span></button>
 <div class="toast mono" id="toast" role="status"></div>
 </body>
 </html>
