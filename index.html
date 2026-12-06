@@ -146,22 +146,26 @@
  </section>
 <section class="reel" id="on-tap" aria-labelledby="reel-heading">
   <div class="reel-inner">
-   <div class="reel-copy">
-    <p class="mono kicker" data-reveal>FIND US ON TAP</p>
-    <h2 id="reel-heading" data-reveal="head" style="--d:1">Poured with<br> the good stuff.</h2>
-    <p class="reel-lede" data-reveal style="--d:2">Breweries and beer gardens serve Nordic-Knot right next to their pints. Here’s what that looks like.</p>
-    <ol class="reel-list" data-reveal style="--d:3"><li><button class="reel-item" data-reel="0" aria-pressed="true"><span class="reel-num mono">01</span><span class="reel-text"><b>Dip, pull, repeat.</b><small class="mono">ON THE PATIO · 0:59</small></span><span class="reel-bar" aria-hidden="true"><i></i></span></button></li><li><button class="reel-item" data-reel="1" aria-pressed="false"><span class="reel-num mono">02</span><span class="reel-text"><b>Salt and shine.</b><small class="mono">THE KNOT, UP CLOSE · 1:22</small></span><span class="reel-bar" aria-hidden="true"><i></i></span></button></li><li><button class="reel-item" data-reel="2" aria-pressed="false"><span class="reel-num mono">03</span><span class="reel-text"><b>Board on a helmet.</b><small class="mono">BIKE LANE BREWING · 0:30</small></span><span class="reel-bar" aria-hidden="true"><i></i></span></button></li><li><button class="reel-item" data-reel="3" aria-pressed="false"><span class="reel-num mono">04</span><span class="reel-text"><b>Pints at the biergarten.</b><small class="mono">STARR HILL BREWERY · 0:46</small></span><span class="reel-bar" aria-hidden="true"><i></i></span></button></li></ol>
-   </div>
-   <div class="reel-stage" data-reveal style="--d:1">
-    <div class="reel-screen" id="reel-screen">
+   <header class="reel-head">
+    <p class="mono kicker" data-reveal>IN THE WILD</p>
+    <h2 id="reel-heading" data-reveal="head" style="--d:1">On tap.</h2>
+    <p class="reel-lede" data-reveal style="--d:2">You’ll find Nordic-Knot at breweries and beer gardens, served right next to the pints.</p>
+   </header>
+   <ol class="taplist" data-reveal style="--d:2"><li><button class="tap" data-reel="0" aria-pressed="true"><span class="tap-no">01</span><span class="tap-text"><b>The patio</b><span>A warm knot, cheese dip and a cold pint.</span></span><span class="tap-len mono">0:59</span></button></li><li><button class="tap" data-reel="1" aria-pressed="false"><span class="tap-no">02</span><span class="tap-text"><b>Up close</b><span>Slow close-ups of the salted knot.</span></span><span class="tap-len mono">1:22</span></button></li><li><button class="tap" data-reel="2" aria-pressed="false"><span class="tap-no">03</span><span class="tap-text"><b>Bike Lane Brewing</b><span>A pretzel board riding on a bike helmet.</span></span><span class="tap-len mono">0:30</span></button></li><li><button class="tap" data-reel="3" aria-pressed="false"><span class="tap-no">04</span><span class="tap-text"><b>Starr Hill Brewery</b><span>Pretzels and pints at the biergarten.</span></span><span class="tap-len mono">0:46</span></button></li></ol>
+   <figure class="reel-stage" data-reveal style="--d:1">
+    <div class="reel-frame" id="reel-screen">
      <video class="reel-video is-on" muted playsinline preload="none" poster="assets/video/patio-poster.webp" aria-hidden="true"></video>
      <video class="reel-video" muted playsinline preload="none" aria-hidden="true"></video>
-     <div class="reel-shade" aria-hidden="true"></div>
-     <div class="reel-now"><span class="mono" id="reel-place">ON THE PATIO</span><b id="reel-title">Dip, pull, repeat.</b></div>
-     <button class="reel-play" id="reel-play" data-film><span class="reel-play-ring" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span><span class="reel-play-text">Watch with sound <span class="mono" id="reel-dur">0:59</span></span></button>
-     <button class="reel-pause" id="reel-pause" aria-pressed="false" aria-label="Pause the video previews"><span aria-hidden="true"></span></button>
+     <span class="reel-progress" aria-hidden="true"><i></i></span>
     </div>
-   </div>
+    <figcaption class="reel-caption">
+     <span class="reel-cap-text"><b id="reel-place">The patio.</b> <span id="reel-title">A warm knot, cheese dip and a cold pint.</span></span>
+     <span class="reel-actions">
+      <button class="reel-btn reel-watch" id="reel-play" data-film><svg viewBox="0 0 12 14" width="11" height="13" aria-hidden="true"><path d="M0 0v14l12-7z" fill="currentColor"/></svg>Watch with sound <span class="mono" id="reel-dur">0:59</span></button>
+      <button class="reel-btn reel-pause" id="reel-pause" aria-pressed="false">Pause</button>
+     </span>
+    </figcaption>
+   </figure>
   </div>
  </section>
  <section class="trade" id="wholesale">
