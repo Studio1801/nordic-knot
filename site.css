@@ -193,3 +193,7 @@ dialog[open]{animation:dialog-in .27s var(--move)}
 .notice{background:#fff3d6;border-left:3px solid #e6a700;padding:.8rem .9rem;font-size:.88rem;line-height:1.45;margin:1rem 0}
 .done-id{color:var(--blue);margin-bottom:.6rem}
 .demo-orders li.from-site{background:#fff8e6}
+
+/* new logo: brand blue on light backgrounds */
+.ticket-top img{filter:none}
+.no-image img{opacity:.55}
