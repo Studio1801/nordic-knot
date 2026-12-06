@@ -1,0 +1,151 @@
+/* Motion system: one set of easings and timings for every interaction.
+   Everything here is switched off for people who ask for reduced motion. */
+:root{
+ --ease-out:cubic-bezier(.16,1,.3,1);      /* fast start, soft landing */
+ --ease-in-out:cubic-bezier(.65,0,.35,1);
+ --ease-spring:cubic-bezier(.34,1.56,.64,1);/* small overshoot */
+ --t-fast:.16s;--t-med:.32s;--t-slow:.55s;
+}
+
+/* ---------- buttons: press, hover, focus ---------- */
+button,.button,.add,.date,.ticket-toggle,.inline-action,.text-button,.close,.counter-tab,.category-filter button,.demo-controls button{
+ transition:transform var(--t-fast) var(--ease-out),background-color var(--t-med) var(--ease-out),color var(--t-med) var(--ease-out),border-color var(--t-med) var(--ease-out),box-shadow var(--t-med) var(--ease-out),opacity var(--t-med) var(--ease-out);
+ -webkit-tap-highlight-color:transparent;
+}
+button:not([disabled]):active,.button:active,.add:active{transform:scale(.965)}
+.date:not([disabled]):active{transform:scale(.94)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px;transition:outline-offset var(--t-fast) var(--ease-out)}
+
+/* Primary buttons: lift and a slow light sweep on hover */
+.button.primary{position:relative;overflow:hidden;isolation:isolate}
+.button.primary::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);transform:translateX(-120%);transition:transform .9s var(--ease-out)}
+.button.primary:hover{box-shadow:0 10px 24px -12px rgba(23,41,144,.65);transform:translateY(-1px)}
+.button.primary:hover::after{transform:translateX(120%)}
+.button.primary:active{transform:translateY(0) scale(.975);box-shadow:0 4px 10px -6px rgba(23,41,144,.6)}
+
+/* Outline buttons fill from the bottom instead of flashing */
+.add,.secondary,.close,.quantity button{background-image:linear-gradient(var(--ink),var(--ink));background-repeat:no-repeat;background-position:50% 100%;background-size:100% 0%;transition:background-size var(--t-med) var(--ease-out),color var(--t-med) var(--ease-out),transform var(--t-fast) var(--ease-out),border-color var(--t-med) var(--ease-out)}
+.add:not([disabled]):hover,.secondary:hover,.close:hover,.quantity button:not([disabled]):hover{background-color:transparent;background-image:linear-gradient(var(--ink),var(--ink));background-repeat:no-repeat;background-position:50% 100%;background-size:100% 100%;color:var(--stone)}
+
+/* "Add" confirms itself: fills blue, shows a tick, then settles back */
+.add.is-added,.add.is-added:hover{background-size:100% 100%;background-image:linear-gradient(var(--blue),var(--blue));background-color:var(--blue);border-color:var(--blue);color:#fff;animation:add-pop .5s var(--ease-spring)}
+.add.is-added::before{content:"";display:inline-block;width:.5em;height:.85em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-2px);margin-right:.45em;animation:tick-in .35s var(--ease-out) .05s both}
+@keyframes add-pop{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes tick-in{from{opacity:0;clip-path:inset(100% 0 0 0)}to{opacity:1;clip-path:inset(0)}}
+
+/* Order count badge bumps when it changes */
+[data-count]{display:inline-block}
+[data-count].bump{animation:count-bump .55s var(--ease-spring)}
+@keyframes count-bump{0%{transform:scale(1)}35%{transform:scale(1.4)}100%{transform:scale(1)}}
+
+/* Nav links: underline draws in from the left */
+.navlinks a{background:linear-gradient(currentColor,currentColor) no-repeat 0 100%/0% 1px;padding-bottom:2px;transition:background-size var(--t-med) var(--ease-out)}
+.navlinks a:hover{text-decoration:none;background-size:100% 1px}
+
+/* ---------- menu tabs: one ink bar glides between tabs ---------- */
+.category-filter{position:relative}
+.category-filter button{border-bottom-color:transparent!important;position:relative;z-index:1}
+.category-filter button[aria-pressed="true"]{color:var(--blue)}
+.filter-ink{position:absolute;left:0;top:0;height:2px;background:var(--blue);pointer-events:none;transform-origin:left;transition:transform var(--t-slow) var(--ease-out),width var(--t-slow) var(--ease-out),opacity var(--t-med)}
+.filter-ink.no-anim{transition:none}
+
+/* Product list: old items lift away, new ones rise in one after another */
+.products{transition:min-height var(--t-med) var(--ease-out)}
+.products.leaving>.product{opacity:0;transform:translateY(-6px);transition:opacity .14s ease,transform .14s ease}
+.products.entering>.product{animation:rise-in .6s var(--ease-out) both;animation-delay:calc(var(--i,0) * 45ms)}
+@keyframes rise-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.product-image{transition:transform .8s var(--ease-out),filter .5s}
+.product:hover .product-image{transform:scale(1.035)}
+.product.has-photo{overflow:hidden}
+.product-actions small.tick{animation:price-tick .38s var(--ease-out)}
+@keyframes price-tick{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.size-pick select{transition:border-color var(--t-med),box-shadow var(--t-med)}
+.size-pick select:hover{border-color:var(--ink)}
+.size-pick select:focus-visible{box-shadow:0 0 0 3px var(--light)}
+
+/* ---------- Saturday picker: the blue block slides to the chosen week ---------- */
+.dates{position:relative;isolation:isolate}
+.date{position:relative;z-index:1}
+.date[aria-pressed="true"]{background:transparent;border-color:transparent}
+.date-ink{position:absolute;left:0;top:0;z-index:0;background:var(--blue);pointer-events:none;transition:transform var(--t-slow) var(--ease-out),width var(--t-slow) var(--ease-out),height var(--t-slow) var(--ease-out)}
+.date-ink.no-anim{transition:none}
+.date:not([disabled]):not([aria-pressed="true"]):hover{background:#fff}
+.date-note.swap,.countdown.swap{animation:fade-up .45s var(--ease-out)}
+@keyframes fade-up{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.countdown-left{transition:color var(--t-med)}
+
+/* ---------- order drawer and dialogs ---------- */
+dialog[open]{animation:none}
+dialog::backdrop{transition:opacity var(--t-slow) var(--ease-out)}
+dialog[open]::backdrop{animation:backdrop-in var(--t-slow) var(--ease-out)}
+dialog.closing::backdrop{opacity:0}
+@keyframes backdrop-in{from{opacity:0}to{opacity:1}}
+dialog:not(.cart-dialog)[open]{animation:pop-in .42s var(--ease-out)}
+dialog:not(.cart-dialog).closing{animation:pop-out .22s var(--ease-in-out) forwards}
+@keyframes pop-in{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes pop-out{to{opacity:0;transform:translateY(8px) scale(.98)}}
+.cart-dialog[open]{animation:drawer-in .6s var(--ease-out)}
+.cart-dialog.closing{animation:drawer-out .32s var(--ease-in-out) forwards}
+@keyframes drawer-in{from{transform:translateX(100%)}to{transform:none}}
+@keyframes drawer-out{to{transform:translateX(100%)}}
+
+/* Steps: a progress line fills as you go; content slides in the direction you moved */
+.steps{position:relative;padding-bottom:.7rem}
+.steps::before,.steps::after{content:"";position:absolute;left:0;bottom:0;height:2px}
+.steps::before{right:0;background:var(--line);opacity:.5}
+.steps::after{width:var(--progress,33.3%);background:var(--blue);transition:width .7s var(--ease-out)}
+.steps li{transition:color var(--t-med)}
+.step-in-forward>*{animation:step-forward .5s var(--ease-out) both}
+.step-in-back>*{animation:step-back .5s var(--ease-out) both}
+.step-in-forward>*:nth-child(2),.step-in-back>*:nth-child(2){animation-delay:40ms}
+.step-in-forward>*:nth-child(3),.step-in-back>*:nth-child(3){animation-delay:80ms}
+.step-in-forward>*:nth-child(n+4),.step-in-back>*:nth-child(n+4){animation-delay:120ms}
+@keyframes step-forward{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+@keyframes step-back{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
+.cart-items li{transition:background-color var(--t-med)}
+.cart-items li.flash{animation:row-flash .9s var(--ease-out)}
+@keyframes row-flash{from{background:var(--light)}to{background:transparent}}
+.line-total.tick,.subtotal b.tick{display:inline-block;animation:price-tick .38s var(--ease-out)}
+.details-form input,.details-form textarea{transition:border-color var(--t-med),box-shadow var(--t-med)}
+.details-form input:focus,.details-form textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--light)}
+.form-error:not(:empty){animation:nudge .4s var(--ease-out)}
+@keyframes nudge{0%,100%{transform:none}25%{transform:translateX(-4px)}55%{transform:translateX(3px)}80%{transform:translateX(-1px)}}
+.confirm input{transition:transform var(--t-fast) var(--ease-spring)}
+.confirm input:checked{transform:scale(1.12)}
+
+/* Placing the order: button shows a small spinner */
+.button.is-loading{pointer-events:none;opacity:.85}
+.button.is-loading::before{content:"";width:1em;height:1em;margin-right:.6em;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Confirmation: a check mark draws itself */
+.done-mark{display:block;width:56px;height:56px;margin:.2rem 0 1rem}
+.done-mark circle{stroke:var(--blue);stroke-width:2;fill:none;stroke-dasharray:166;stroke-dashoffset:166;animation:draw .7s var(--ease-out) forwards}
+.done-mark path{stroke:var(--blue);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:48;stroke-dashoffset:48;animation:draw .45s var(--ease-out) .5s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* ---------- toast: slides up with a small settle ---------- */
+.toast{transform:translateY(14px) scale(.98);transition:opacity .3s var(--ease-out),transform .5s var(--ease-spring);box-shadow:0 16px 32px -16px rgba(16,24,80,.6)}
+.toast.show{transform:none}
+
+/* ---------- FAQ: answers open smoothly ---------- */
+:root{interpolate-size:allow-keywords}
+details::details-content{height:0;overflow:clip;transition:height var(--t-slow) var(--ease-out),content-visibility var(--t-slow) allow-discrete}
+details[open]::details-content{height:auto}
+summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:.6rem;height:.6rem;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform var(--t-med) var(--ease-out)}
+details[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+summary:hover{color:var(--blue)}
+
+/* Bake sheet rows from the website glide in */
+.demo-orders li{animation:rise-in .5s var(--ease-out) both}
+.demo-orders li:nth-child(2){animation-delay:50ms}.demo-orders li:nth-child(3){animation-delay:100ms}.demo-orders li:nth-child(n+4){animation-delay:150ms}
+
+.demo-metrics b.tick{animation:price-tick .38s var(--ease-out)}
+
+@media(prefers-reduced-motion:reduce){
+ .filter-ink,.date-ink{transition:none}
+ .products.entering>.product,.step-in-forward>*,.step-in-back>*,.demo-orders li{animation:none}
+ .button.primary:hover{transform:none}
+}

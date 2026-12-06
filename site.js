@@ -24,6 +24,38 @@ for(const [k,n] of Object.entries(read('nordic-knot-order-v2',{})??{})){
  if(p&&p.sizes[+s]&&Number.isInteger(n)&&n>0)cart[k]=Math.min(n,49);
 }
 let chosen=read('nordic-knot-pickup-v2',null);
+
+// ---------- motion helpers ----------
+const reduceMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Restart a one-shot CSS animation class on an element.
+function replay(el,cls){if(!el||reduceMotion())return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
+// A highlight that glides from the last selected item to the new one, even after a re-render.
+function glide(container,cls,target,underline=false){
+ if(!container)return;
+ let ink=container.querySelector(':scope>.'+cls);
+ if(!ink){ink=document.createElement('span');ink.className=cls;ink.setAttribute('aria-hidden','true');container.prepend(ink)}
+ if(!target){ink.style.opacity=0;return}
+ const r={x:target.offsetLeft,y:target.offsetTop+(underline?target.offsetHeight-2:0),w:target.offsetWidth,h:target.offsetHeight};
+ const put=q=>{ink.style.transform=`translate(${q.x}px,${q.y}px)`;ink.style.width=q.w+'px';if(!underline)ink.style.height=q.h+'px';ink.style.opacity=1};
+ const prev=container._ink;
+ if(!prev||reduceMotion()){ink.classList.add('no-anim');put(r);void ink.offsetWidth;ink.classList.remove('no-anim')}
+ else{ink.classList.add('no-anim');put(prev);void ink.offsetWidth;ink.classList.remove('no-anim');put(r)}
+ container._ink=r;
+}
+function placeInks(){
+ glide(filters,'filter-ink',filters.querySelector('[aria-pressed="true"]'),true);
+ glide(dates,'date-ink',dates.querySelector('[aria-pressed="true"]'));
+}
+addEventListener('resize',()=>{filters._ink=null;dates._ink=null;placeInks()});
+// Dialogs animate out before they close.
+function closeDialog(d){
+ if(!d?.open||d._closing)return;
+ if(reduceMotion()){d.close();return}
+ d._closing=true;d.classList.add('closing');
+ const done=()=>{if(!d._closing)return;d._closing=false;d.classList.remove('closing');d.close()};
+ d.addEventListener('animationend',function h(e){if(e.target===d){d.removeEventListener('animationend',h);done()}});
+ setTimeout(done,450);
+}
 const visible=()=>products.filter(p=>!p.hidden);
 const lines=()=>Object.entries(cart).map(([k,qty])=>{const [id,s]=k.split(':');return {key:k,id,size:+s,qty,p:byId(id)}});
 const cartProducts=()=>lines().map(l=>l.p);
@@ -68,6 +100,9 @@ function renderDates(){
  const head=itemCount()?`Earliest pickup for your order: ${fmtDay(first)}`:`Earliest pickup: ${fmtDay(first)}`;
  dateNote.innerHTML=`${head}<span>${itemCount()?(chosen===first?'Everything in your order can be ready.':`You picked ${fmtDay(chosen)}. Everything can be ready.`):shownReady===shown.length?`You picked ${fmtDay(chosen)}. Every item can be ready.`:`You picked ${fmtDay(chosen)}. Boards need a week, so they’re ready from ${fmtDay(boardFirst)}.`}</span>`;
  renderCountdown();
+ placeInks();
+ if(renderDates.last!==undefined&&renderDates.last!==chosen){replay(dateNote,'swap');replay(countdown,'swap')}
+ renderDates.last=chosen;
 }
 function renderCountdown(){
  const c=cutoff(chosen,cartLead());
@@ -78,13 +113,15 @@ function renderCountdown(){
 
 // ---------- menu ----------
 function renderFilters(){
- filters.innerHTML=Object.entries(categories).map(([k,t])=>`<button data-filter="${k}" aria-pressed="${category===k}">${t}</button>`).join('');
+ if(!filters.querySelector('[data-filter]'))filters.innerHTML=Object.entries(categories).map(([k,t])=>`<button data-filter="${k}" aria-pressed="false">${t}</button>`).join('');
+ filters.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===category)));
+ placeInks();
 }
 function priceLabel(p){
  const c=p.sizes.map(s=>s.cents);const lo=Math.min(...c),hi=Math.max(...c);
  return lo===hi?fmtMoney(lo):`${fmtMoney(lo)}–${fmtMoney(hi)}`;
 }
-function renderProducts(){
+function renderProducts({enter=false}={}){
  const listed=visible().filter(p=>category==='all'||p.cat===category);
  countText.textContent=`${listed.length} selections · ${liveMenu?'Live menu from Square':'Prices from the live store'}`;
  items.innerHTML=listed.map(p=>{
@@ -94,12 +131,20 @@ function renderProducts(){
   const img=p.img?`<img class="product-image" src="assets/${p.img}.webp" loading="lazy" alt="" width="240" height="104">`:`<div class="no-image" aria-hidden="true"><img src="assets/knot.svg" alt="" width="38" height="32" style="filter:brightness(.38)"></div>`;
   const sizes=p.sizes.length>1?`<label class="size-pick"><span class="sr-only">Size for ${esc(p.name)}</span><select data-size-for="${p.id}">${p.sizes.map((s,i)=>`<option value="${i}"${i===sel?' selected':''}>${esc(s.label)} · ${fmtMoney(s.cents)}</option>`).join('')}</select></label>${p.sizesConfirmed?'':`<span class="product-meta">Sizes copied from the Traditional knot ${sample}</span>`}`:'';
   const when=ready?`<span class="product-meta ready">Ready ${fmtDay(chosen)} · order by ${cutoffDay(cutoff(chosen,p.lead))}</span>`:`<span class="product-meta later">Needs ${p.lead} days’ notice · earliest ${fmtDay(first)}</span>`;
-  return `<article class="product ${p.img?'has-photo':'text-product'}">${img}<div class="product-copy"><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>${sizes}${when}</div><div class="product-actions"><small>${p.sizes.length>1?fmtMoney(size.cents):priceLabel(p)}</small><button class="add" data-add="${p.id}" aria-label="Add ${esc(p.name)}${p.sizes.length>1?', '+esc(size.label):''} to your order">Add</button>${inOrder?`<span class="in-order">${inOrder} in order</span>`:''}</div></article>`;
+  return `<article class="product ${p.img?'has-photo':'text-product'}" style="--i:${listed.indexOf(p)}">${img}<div class="product-copy"><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>${sizes}${when}</div><div class="product-actions"><small>${p.sizes.length>1?fmtMoney(size.cents):priceLabel(p)}</small><button class="add" data-add="${p.id}" aria-label="Add ${esc(p.name)}${p.sizes.length>1?', '+esc(size.label):''} to your order">Add</button>${inOrder?`<span class="in-order">${inOrder} in order</span>`:''}</div></article>`;
  }).join('');
+ if(enter&&!reduceMotion()){items.classList.add('entering');clearTimeout(renderProducts.t);renderProducts.t=setTimeout(()=>items.classList.remove('entering'),1200)}
 }
-function renderCounts(){document.querySelectorAll('[data-count]').forEach(s=>s.textContent=itemCount())}
+function renderCounts(){const n=itemCount();document.querySelectorAll('[data-count]').forEach(s=>{if(s.textContent!==String(n)){s.textContent=n;if(renderCounts.ready)replay(s,'bump')}});renderCounts.ready=true}
 function renderAll(){renderDates();renderFilters();renderProducts();renderCounts();if(orderDialog.open)renderOrder()}
-function setCategory(next){category=next;renderFilters();renderProducts()}
+function setCategory(next){
+ if(next===category){renderFilters();return}
+ category=next;renderFilters();
+ if(reduceMotion()){renderProducts();return}
+ clearTimeout(setCategory.t);
+ items.style.minHeight=items.offsetHeight+'px';items.classList.add('leaving');
+ setCategory.t=setTimeout(()=>{items.classList.remove('leaving');renderProducts({enter:true});requestAnimationFrame(()=>{items.style.minHeight=''})},150);
+}
 function flash(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(flash.t);flash.t=setTimeout(()=>toast.classList.remove('show'),3200)}
 
 function add(id,size=sizeChoice[id]??0,{quiet=false}={}){
@@ -134,11 +179,18 @@ function lineList(editable){
  return `<ul class="cart-items">${lines().map(l=>{const s=l.p.sizes[l.size];return `<li><div><strong>${esc(l.p.name)}</strong><p>${l.p.sizes.length>1?esc(s.label)+' · ':''}${fmtMoney(s.cents)} each</p></div>${editable?`<div class="quantity"><button data-qty="${l.key}" data-delta="-1" aria-label="Remove one ${esc(l.p.name)}">−</button><b aria-label="Quantity ${l.qty}">${l.qty}</b><button data-qty="${l.key}" data-delta="1" aria-label="Add one ${esc(l.p.name)}"${l.qty>=49?' disabled':''}>+</button></div>`:`<b class="line-qty">× ${l.qty}</b>`}<span class="line-total">${fmtMoney(s.cents*l.qty)}</span></li>`}).join('')}</ul>
  <p class="subtotal"><span>Subtotal</span><b>${fmtMoney(subtotal())}</b></p><p class="fine">Any tax is added at payment.</p>`;
 }
+const stepOrder=['cart','details','review','done'];
 function renderOrder(){
  const title=$('#order-title');
+ const prevStep=renderOrder.last,moved=prevStep&&prevStep!==step;
+ renderOrder.last=step;
+ if(moved)replay(orderBody,stepOrder.indexOf(step)>stepOrder.indexOf(prevStep)?'step-in-forward':'step-in-back');
+ if(!moved&&!orderDialog.open)orderBody.classList.remove('step-in-forward','step-in-back');
+ const pct=k=>({cart:33.3,details:66.6,review:100}[k]||100);
+ requestAnimationFrame(()=>{const st=orderBody.querySelector('.steps');if(st){st.style.setProperty('--progress',pct(prevStep&&prevStep!=='done'?prevStep:step)+'%');void st.offsetWidth;requestAnimationFrame(()=>st.style.setProperty('--progress',pct(step)+'%'))}});
  if(step==='done'&&lastOrder){
   title.textContent='Order preview sent.';
-  orderBody.innerHTML=`<p class="done-id mono">PREVIEW ${esc(lastOrder.ref)}</p>
+  orderBody.innerHTML=`<svg class="done-mark" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26"/><path d="M17 29l7 7 15-16"/></svg><p class="done-id mono">PREVIEW ${esc(lastOrder.ref)}</p>
    <p>Thanks, ${esc(lastOrder.first)}. This is what the customer would see after paying.</p>
    <div class="notice"><b>Nothing was charged.</b> This preview isn’t connected to Square yet. Once it is, this step takes the customer to Square to pay, and the order lands in the bakery’s Square dashboard.</div>
    <section class="pickup-card"><p class="mono kicker">PICKUP</p><p class="pickup-when">${longDay(lastOrder.day)}</p><p>${esc(RULES.location.spot)}, ${esc(RULES.location.name)}<br>${esc(RULES.location.address)}</p></section>
@@ -155,8 +207,8 @@ function renderOrder(){
   orderBody.innerHTML=stepper()+`<form class="details-form" id="details-form" novalidate>
    <label>Name<input name="name" autocomplete="name" required value="${esc(details.name)}"></label>
    <label>Email<input name="email" type="email" autocomplete="email" required value="${esc(details.email)}"><small>For the order confirmation.</small></label>
-   <label>Phone <span class="optional">optional</span><input name="phone" type="tel" autocomplete="tel" value="${esc(details.phone)}"></label>
-   <label>Anything the bakery should know? <span class="optional">optional</span><textarea name="note" rows="3" maxlength="300">${esc(details.note)}</textarea></label>
+   <label><span>Phone <span class="optional">optional</span></span><input name="phone" type="tel" autocomplete="tel" value="${esc(details.phone)}"></label>
+   <label><span>Anything the bakery should know? <span class="optional">optional</span></span><textarea name="note" rows="3" maxlength="300">${esc(details.note)}</textarea></label>
    <p class="form-error" id="form-error" role="alert"></p>
    <div class="order-actions"><button class="button primary" type="submit">Review order</button><button class="button secondary" type="button" data-step="cart">Back</button></div>
   </form>`;
@@ -180,7 +232,7 @@ async function placeOrder(btn){
  if(!$('#confirm-date').checked){err.textContent='Please tick the box to confirm your pickup date.';$('#confirm-date').focus();return}
  const v=validate(lines().map(l=>({id:l.id,size:l.size,qty:l.qty})),chosen,now());
  if(!v.ok){err.textContent=v.problems.join(' ');settleDate();renderAll();return}
- btn.disabled=true;btn.textContent='Placing order…';
+ btn.disabled=true;btn.classList.add('is-loading');btn.textContent='Placing order…';
  // Only checks whether checkout is live. No order details leave the browser until it is.
  let live=false;
  try{const r=await fetch('/api/checkout',{headers:{Accept:'application/json'}});live=r.ok&&(await r.json()).live===true}catch{}
@@ -191,8 +243,9 @@ async function placeOrder(btn){
    if(r.ok&&out.url){location.href=out.url;return}
    err.textContent=(out.problems||[]).join(' ')||'Checkout is unavailable right now. Please try again.';
   }catch{err.textContent='Checkout is unavailable right now. Please try again.'}
-  btn.disabled=false;btn.textContent=`Place order · ${fmtMoney(subtotal())}`;return;
+  btn.disabled=false;btn.classList.remove('is-loading');btn.textContent=`Place order · ${fmtMoney(subtotal())}`;return;
  }
+ if(!reduceMotion())await new Promise(r=>setTimeout(r,700));
  const ref='NK-'+String(Math.floor(1000+Math.random()*9000));
  lastOrder={ref,first:details.name.trim().split(/\s+/)[0]||'friend',day:chosen,lines:v.lines,subtotal:v.subtotal};
  const previews=read('nordic-knot-preview-orders',[])||[];
@@ -321,13 +374,13 @@ demo.addEventListener('change',e=>{
  if(!s||!states.includes(s.value))return;
  const fixed=(demoOrders[demoDay]||[]).find(o=>o.id===s.dataset.demoOrder);
  if(fixed)fixed.state=s.value;else{previewStates[s.dataset.demoOrder]=s.value;write('nordic-knot-preview-states',previewStates)}
- $('#demo-open').textContent=demoRows().filter(o=>o.state!=='Handed off').length;
+ $('#demo-open').textContent=demoRows().filter(o=>o.state!=='Handed off').length;replay($('#demo-open'),'tick');
 });
 
 // ---------- events ----------
 document.addEventListener('change',e=>{
  const sel=e.target.closest('select[data-size-for]');
- if(sel){sizeChoice[sel.dataset.sizeFor]=+sel.value;renderProducts();items.querySelector(`select[data-size-for="${sel.dataset.sizeFor}"]`)?.focus({preventScroll:true})}
+ if(sel){sizeChoice[sel.dataset.sizeFor]=+sel.value;renderProducts();const ns=items.querySelector(`select[data-size-for="${sel.dataset.sizeFor}"]`);ns?.focus({preventScroll:true});replay(ns?.closest('.product')?.querySelector('.product-actions small'),'tick')}
 });
 document.addEventListener('submit',e=>{
  if(e.target.id!=='details-form')return;
@@ -342,21 +395,28 @@ document.addEventListener('click',async e=>{
  const b=e.target.closest('button');
  if(!b)return;
  if(b.hasAttribute('data-open-order')){openOrder('cart');return}
- if(b.hasAttribute('data-open-demo')){if(orderDialog.open)orderDialog.close();demoDay=Math.max(0,pickupDays(now(),3).indexOf(lastOrder?.day));renderDemo();demo.showModal();return}
+ if(b.hasAttribute('data-open-demo')){if(orderDialog.open)closeDialog(orderDialog);demoDay=Math.max(0,pickupDays(now(),3).indexOf(lastOrder?.day));renderDemo();demo.showModal();return}
  if(b.hasAttribute('data-open-policy')){policy.showModal();return}
- if(b.hasAttribute('data-close')){b.closest('dialog').close();return}
+ if(b.hasAttribute('data-close')){closeDialog(b.closest('dialog'));return}
  if(b.hasAttribute('data-date')){chosen=+b.dataset.date;save();renderAll();dates.querySelector(`[data-date="${chosen}"]`)?.focus({preventScroll:true});return}
  if(b.hasAttribute('data-filter')){setCategory(b.dataset.filter);filters.querySelector(`[data-filter="${category}"]`).focus({preventScroll:true});return}
- if(b.hasAttribute('data-add')){add(b.dataset.add);items.querySelector(`[data-add="${b.dataset.add}"]`)?.focus({preventScroll:true});return}
- if(b.hasAttribute('data-qty')){change(b.dataset.qty,+b.dataset.delta);orderBody.querySelector(`[data-qty="${b.dataset.qty}"][data-delta="${b.dataset.delta}"]`)?.focus();return}
+ if(b.hasAttribute('data-add')){
+  add(b.dataset.add);
+  const nb=items.querySelector(`[data-add="${b.dataset.add}"]`);
+  if(nb){nb.focus({preventScroll:true});nb.classList.add('is-added');nb.textContent='Added';setTimeout(()=>{if(nb.isConnected){nb.classList.remove('is-added');nb.textContent='Add'}},1400)}
+  return}
+ if(b.hasAttribute('data-qty')){change(b.dataset.qty,+b.dataset.delta);const q=orderBody.querySelector(`[data-qty="${b.dataset.qty}"][data-delta="${b.dataset.delta}"]`);q?.focus();replay(q?.closest('li')?.querySelector('.line-total'),'tick');replay(orderBody.querySelector('.subtotal b'),'tick');return}
  if(b.hasAttribute('data-step')){step=b.dataset.step;renderOrder();orderBody.querySelector('input,button')?.focus();return}
- if(b.hasAttribute('data-change-date')){orderDialog.close();$('#menu').scrollIntoView();dates.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});return}
+ if(b.hasAttribute('data-change-date')){closeDialog(orderDialog);$('#menu').scrollIntoView();dates.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});return}
  if(b.hasAttribute('data-place')){placeOrder(b);return}
- if(b.hasAttribute('data-new-order')){step='cart';lastOrder=null;orderDialog.close();$('#menu').scrollIntoView();return}
+ if(b.hasAttribute('data-new-order')){step='cart';lastOrder=null;closeDialog(orderDialog);$('#menu').scrollIntoView();return}
  if(b.hasAttribute('data-demo-day')){demoDay=+b.dataset.demoDay;renderDemo();demo.querySelector(`[data-demo-day="${demoDay}"]`).focus({preventScroll:true})}
 });
-for(const d of [orderDialog,demo,policy,intro])d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});
-orderDialog.addEventListener('close',()=>{if(step==='done'){step='cart';lastOrder=null}});
+for(const d of [orderDialog,demo,policy,intro]){
+ d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog(d)}});
+ d.addEventListener('cancel',e=>{e.preventDefault();closeDialog(d)});
+}
+orderDialog.addEventListener('close',()=>{if(step==='done'){step='cart';lastOrder=null}renderOrder.last=undefined});
 
 // ---------- live menu from Square (hides items that aren't for sale) ----------
 const squish=t=>String(t).toLowerCase().replace(/[^a-z0-9]/g,'');
