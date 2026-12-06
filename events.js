@@ -62,7 +62,7 @@
           <p>${esc(p.desc)}</p>
           <dl class="event-spec">
             ${e.gift ? '' : `<div><dt>For ${guests} guests</dt><dd>${plural(pl.qty, e.unit)}${pl.label ? ` · ${pl.label.replace('Regular ', '')}` : ''}</dd></div>`}
-            <div><dt>Total</dt><dd>${fmtMoney(pl.total)}</dd></div>
+            <div class="is-total"><dt>Total</dt><dd>${fmtMoney(pl.total)}</dd></div>
             <div><dt>Ready from</dt><dd>${fmtDay(ready)}</dd></div>
           </dl>
           <button class="button ${fit === e.id ? 'primary' : 'secondary'} event-build" data-build="${e.id}">${e.gift ? 'Make it a gift' : 'Build it'}</button>
