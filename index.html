@@ -15,12 +15,10 @@
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="salt-counter.css">
 <link rel="stylesheet" href="motion.css">
-<link rel="stylesheet" href="reel.css">
 <link rel="stylesheet" href="board.css">
 <link rel="stylesheet" href="events.css">
 <script src="catalog.js" defer></script>
 <script src="site.js" defer></script>
-<script src="reel.js" defer></script>
 <script src="events.js" defer></script>
 </head>
 <body>
@@ -144,30 +142,6 @@
    </div>
   </div>
  </section>
-<section class="reel" id="on-tap" aria-labelledby="reel-heading">
-  <div class="reel-inner">
-   <header class="reel-head">
-    <p class="mono kicker" data-reveal>IN THE WILD</p>
-    <h2 id="reel-heading" data-reveal="head" style="--d:1">On tap.</h2>
-    <p class="reel-lede" data-reveal style="--d:2">You’ll find Nordic-Knot at breweries and beer gardens, served right next to the pints.</p>
-   </header>
-   <ol class="taplist" data-reveal style="--d:2"><li><button class="tap" data-reel="0" aria-pressed="true"><span class="tap-no">01</span><span class="tap-text"><b>The patio</b><span>A warm knot, cheese dip and a cold pint.</span></span><span class="tap-len mono">0:59</span></button></li><li><button class="tap" data-reel="1" aria-pressed="false"><span class="tap-no">02</span><span class="tap-text"><b>Up close</b><span>Slow close-ups of the salted knot.</span></span><span class="tap-len mono">1:22</span></button></li><li><button class="tap" data-reel="2" aria-pressed="false"><span class="tap-no">03</span><span class="tap-text"><b>Bike Lane Brewing</b><span>A pretzel board riding on a bike helmet.</span></span><span class="tap-len mono">0:30</span></button></li><li><button class="tap" data-reel="3" aria-pressed="false"><span class="tap-no">04</span><span class="tap-text"><b>Starr Hill Brewery</b><span>Pretzels and pints at the biergarten.</span></span><span class="tap-len mono">0:46</span></button></li></ol>
-   <figure class="reel-stage" data-reveal style="--d:1">
-    <div class="reel-frame" id="reel-screen">
-     <video class="reel-video is-on" muted playsinline preload="none" poster="assets/video/patio-poster.webp" aria-hidden="true"></video>
-     <video class="reel-video" muted playsinline preload="none" aria-hidden="true"></video>
-     <span class="reel-progress" aria-hidden="true"><i></i></span>
-    </div>
-    <figcaption class="reel-caption">
-     <span class="reel-cap-text"><b id="reel-place">The patio.</b> <span id="reel-title">A warm knot, cheese dip and a cold pint.</span></span>
-     <span class="reel-actions">
-      <button class="reel-btn reel-watch" id="reel-play" data-film><svg viewBox="0 0 12 14" width="11" height="13" aria-hidden="true"><path d="M0 0v14l12-7z" fill="currentColor"/></svg>Watch with sound <span class="mono" id="reel-dur">0:59</span></button>
-      <button class="reel-btn reel-pause" id="reel-pause" aria-pressed="false">Pause</button>
-     </span>
-    </figcaption>
-   </figure>
-  </div>
- </section>
  <section class="trade" id="wholesale">
   <div class="shell trade-inner"><img data-reveal src="assets/gift.webp" alt="Nordic-Knot pretzel assortment with four dips packed into a gift box" loading="lazy" width="1200" height="1320"><div data-reveal style="--d:1"><p class="mono kicker">WHOLESALE &amp; CATERING</p><h2>Make it a regular thing.</h2><p>Run a cafe, brewery or shop? Planning an office party or a larger gathering? Tell Nordic-Knot what you need, when you need it and roughly how many people you're feeding.</p><a class="button secondary" href="mailto:info@nordic-knot.com?subject=Nordic-Knot%20wholesale%20or%20catering">Ask the bakery</a></div></div>
  </section>
@@ -200,10 +174,6 @@
   <p class="form-error" id="inquiry-error" role="alert"></p>
   <div class="order-actions"><button class="button primary" type="submit">Write the email</button></div>
  </form>
-</dialog>
-<dialog class="film-dialog" id="film-dialog" aria-label="Video">
- <button class="close film-close" data-close aria-label="Close video">Close</button>
- <video id="film" controls playsinline preload="none"></video>
 </dialog>
 <dialog class="cart-dialog" id="order-dialog" aria-labelledby="order-title">
  <div class="dialog-head"><div><p class="mono kicker">PREORDER FOR PICKUP</p><h2 id="order-title" tabindex="-1">Your order.</h2></div><button class="close" data-close aria-label="Close your order">Close</button></div>

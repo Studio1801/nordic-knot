@@ -481,7 +481,7 @@ function flyToOrder(fromEl,src){
 // Main calls to action lean gently toward the cursor.
 if(matchMedia('(pointer:fine)').matches&&!reduceMotion()){
  document.addEventListener('pointermove',e=>{
-  const el=e.target.closest?.('.stage-shop,.table-copy .button,.trade .button,.order-bar.show,.reel-play');
+  const el=e.target.closest?.('.stage-shop,.table-copy .button,.trade .button,.order-bar.show');
   if(magnet.el&&magnet.el!==el){magnet.el.style.removeProperty('--mx');magnet.el.style.removeProperty('--my')}
   magnet.el=el;if(!el)return;
   const r=el.getBoundingClientRect(),mx=(e.clientX-r.left-r.width/2)/r.width,my=(e.clientY-r.top-r.height/2)/r.height;
