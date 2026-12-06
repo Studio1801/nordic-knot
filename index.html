@@ -15,8 +15,10 @@
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="salt-counter.css">
 <link rel="stylesheet" href="motion.css">
+<link rel="stylesheet" href="reel.css">
 <script src="catalog.js" defer></script>
 <script src="site.js" defer></script>
+<script src="reel.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -41,7 +43,7 @@
  </section>
  <div class="counter" role="group" aria-label="Explore the bakery counter" aria-describedby="counter-guide">
   <button class="counter-tab" data-counter="salt" aria-pressed="true"><img src="assets/salted-small.webp" alt="" width="144" height="108"><span><strong>The Salted</strong><small>THE ORIGINAL KNOT</small></span></button>
-  <button class="counter-tab" data-counter="variety" aria-pressed="false"><img src="assets/variety-basket-small.webp" alt="" width="144" height="108"><span><strong>The Mixed</strong><small>VARIETY PACK</small></span></button>
+  <button class="counter-tab" data-counter="variety" aria-pressed="false"><img src="assets/variety-heap-small.webp" alt="" width="144" height="108"><span><strong>The Mixed</strong><small>VARIETY PACK</small></span></button>
   <button class="counter-tab" data-counter="table" aria-pressed="false"><img src="assets/charcuterie.webp" alt="" width="144" height="108"><span><strong>The Loaded</strong><small>BRAIDS &amp; BOARDS</small></span></button>
  </div>
  <p class="sr-only" id="counter-guide">Choose a bake to change the main photograph. You can also use the arrow keys when a bake is focused.</p>
@@ -104,6 +106,26 @@
    <button class="tasting-list-link" type="button" data-open-order hidden>View your order</button>
   </div>
  </section>
+<section class="reel" id="on-tap" aria-labelledby="reel-heading">
+  <div class="reel-inner">
+   <div class="reel-copy">
+    <p class="mono kicker" data-reveal>FIND US ON TAP</p>
+    <h2 id="reel-heading" data-reveal="head" style="--d:1">Poured with<br> the good stuff.</h2>
+    <p class="reel-lede" data-reveal style="--d:2">Breweries and beer gardens serve Nordic-Knot right next to their pints. Here’s what that looks like.</p>
+    <ol class="reel-list" data-reveal style="--d:3"><li><button class="reel-item" data-reel="0" aria-pressed="true"><span class="reel-num mono">01</span><span class="reel-text"><b>Dip, pull, repeat.</b><small class="mono">ON THE PATIO · 0:59</small></span><span class="reel-bar" aria-hidden="true"><i></i></span></button></li><li><button class="reel-item" data-reel="1" aria-pressed="false"><span class="reel-num mono">02</span><span class="reel-text"><b>Salt and shine.</b><small class="mono">THE KNOT, UP CLOSE · 1:22</small></span><span class="reel-bar" aria-hidden="true"><i></i></span></button></li><li><button class="reel-item" data-reel="2" aria-pressed="false"><span class="reel-num mono">03</span><span class="reel-text"><b>Board on a helmet.</b><small class="mono">BIKE LANE BREWING · 0:30</small></span><span class="reel-bar" aria-hidden="true"><i></i></span></button></li><li><button class="reel-item" data-reel="3" aria-pressed="false"><span class="reel-num mono">04</span><span class="reel-text"><b>Pints at the biergarten.</b><small class="mono">STARR HILL BREWERY · 0:46</small></span><span class="reel-bar" aria-hidden="true"><i></i></span></button></li></ol>
+   </div>
+   <div class="reel-stage" data-reveal style="--d:1">
+    <div class="reel-screen" id="reel-screen">
+     <video class="reel-video is-on" muted playsinline preload="none" poster="assets/video/patio-poster.webp" aria-hidden="true"></video>
+     <video class="reel-video" muted playsinline preload="none" aria-hidden="true"></video>
+     <div class="reel-shade" aria-hidden="true"></div>
+     <div class="reel-now"><span class="mono" id="reel-place">ON THE PATIO</span><b id="reel-title">Dip, pull, repeat.</b></div>
+     <button class="reel-play" id="reel-play" data-film><span class="reel-play-ring" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span><span class="reel-play-text">Watch with sound <span class="mono" id="reel-dur">0:59</span></span></button>
+     <button class="reel-pause" id="reel-pause" aria-pressed="false" aria-label="Pause the video previews"><span aria-hidden="true"></span></button>
+    </div>
+   </div>
+  </div>
+ </section>
  <section class="trade" id="wholesale">
   <div class="shell trade-inner"><img data-reveal src="assets/gift.webp" alt="Nordic-Knot pretzel assortment with four dips packed into a gift box" loading="lazy" width="1200" height="1320"><div data-reveal style="--d:1"><p class="mono kicker">WHOLESALE &amp; CATERING</p><h2>Make it a regular thing.</h2><p>Run a cafe, brewery or shop? Planning an office party or a larger gathering? Tell Nordic-Knot what you need, when you need it and roughly how many people you're feeding.</p><a class="button secondary" href="mailto:info@nordic-knot.com?subject=Nordic-Knot%20wholesale%20or%20catering">Ask the bakery</a></div></div>
  </section>
@@ -120,6 +142,10 @@
 <footer class="oven footer">
  <div class="shell footer-main"><div><a class="wordmark" href="#top"><img src="assets/knot.svg" alt="" width="38" height="28"><span>Nordic-Knot</span></a><p>Hand-shaped in Northern Virginia.</p></div><div><a href="https://www.nordic-knot.com/s/order">Live online store</a><a href="mailto:info@nordic-knot.com">Email the bakery</a><a href="https://www.instagram.com/nordic.knot/">Instagram</a></div><div><button data-open-demo>Bake sheet demo</button><button data-open-policy>Preview privacy and terms</button><span class="mono">PRIVATE CONCEPT BY STUDIO 1801</span><span class="image-credit">Salted stack photography: <a href="https://www.east27creative.com/post/client-spotlight-with-a-twist-an-interview-with-nordic-knot">Jennifer Heffner / East 27 Creative</a>.</span></div></div>
 </footer>
+<dialog class="film-dialog" id="film-dialog" aria-label="Video">
+ <button class="close film-close" data-close aria-label="Close video">Close</button>
+ <video id="film" controls playsinline preload="none"></video>
+</dialog>
 <dialog class="cart-dialog" id="order-dialog" aria-labelledby="order-title">
  <div class="dialog-head"><div><p class="mono kicker">PREORDER FOR PICKUP</p><h2 id="order-title" tabindex="-1">Your order.</h2></div><button class="close" data-close aria-label="Close your order">Close</button></div>
  <div id="order-body" class="dialog-body"></div>

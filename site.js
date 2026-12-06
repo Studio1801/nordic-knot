@@ -259,7 +259,7 @@ async function placeOrder(btn){
 // ---------- hero counter ----------
 const counterScenes={
  salt:{image:'salt-fall',alt:'Coarse salt falling over a stack of glossy Nordic-Knot pretzels',w:980,h:1470,words:['Malt.','Salt.','Gone.'],note:'A glossy crust, coarse salt and that first soft pull. Hand-shaped in Northern Virginia.',caption:'THE TRADITIONAL KNOT',ask:'Shop the knots',filter:'knots',announce:'The Salted, traditional Nordic-Knot pretzels'},
- variety:{image:'variety-basket',alt:'A row of salted, Everything, cheese-topped and cinnamon sugar pretzels in a long wicker basket',w:2400,h:1800,words:['Salted.','Seeded.','Cheesy.'],note:'Salted, Everything, Cheese-topped and Cinnamon Sugar knots in one basket. Baker’s choice, every time.',caption:'THE VARIETY PACK',ask:'Shop the variety pack',filter:'knots',announce:'The Mixed, the Nordic-Knot variety pack'},
+ variety:{image:'variety-heap',alt:'A tray piled high with salted, Everything and cheese-topped Nordic-Knot pretzels',w:2400,h:1800,words:['Salted.','Seeded.','Cheesy.'],note:'Salted, Everything and Cheese-topped knots, piled high. Baker’s choice, every time.',caption:'THE VARIETY PACK',ask:'Shop the variety pack',filter:'knots',announce:'The Mixed, the Nordic-Knot variety pack'},
  table:{image:'charcuterie',alt:'A seeded pretzel braid surrounded by cured meats, fruit, cheese and dips',w:1200,h:1200,words:['Tear.','Dip.','Pass.'],note:'A handmade pretzel braid and a board full of good things to eat with it.',caption:'THE CHARCUTERIE PRETZEL BRAID',ask:'Shop braids and boards',filter:'boards',announce:'The Loaded, braids and grazing boards'}
 };
 let sceneKey='salt';let sceneToken=0;
@@ -468,7 +468,7 @@ function flyToOrder(fromEl,src){
 // Main calls to action lean gently toward the cursor.
 if(matchMedia('(pointer:fine)').matches&&!reduceMotion()){
  document.addEventListener('pointermove',e=>{
-  const el=e.target.closest?.('.stage-shop,.table-copy .button,.trade .button,.order-bar.show');
+  const el=e.target.closest?.('.stage-shop,.table-copy .button,.trade .button,.order-bar.show,.reel-play');
   if(magnet.el&&magnet.el!==el){magnet.el.style.removeProperty('--mx');magnet.el.style.removeProperty('--my')}
   magnet.el=el;if(!el)return;
   const r=el.getBoundingClientRect(),mx=(e.clientX-r.left-r.width/2)/r.width,my=(e.clientY-r.top-r.height/2)/r.height;
