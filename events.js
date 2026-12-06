@@ -52,18 +52,20 @@
     const fit = goodFit();
     grid.innerHTML = EVENTS.filter(live).map((e, i) => {
       const p = P(e.id), pl = plan(e);
-      const img = p.img ? `<img src="assets/${p.img}.webp" alt="" loading="lazy">` : `<div class="no-image" aria-hidden="true"><img src="assets/knot.svg" alt="" width="64" height="48"></div>`;
-      const forLine = e.gift ? `One box · ${fmtMoney(pl.total)}` : `For ${guests} guests: ${plural(pl.qty, e.unit)}${pl.label ? ` (${pl.label})` : ''} · <b>${fmtMoney(pl.total)}</b>`;
-      const ready = readyFrom([e.id]);
+      const img = p.img ? `<img src="assets/${p.img}.webp" alt="" loading="lazy">` : `<div class="no-image" aria-hidden="true"><img src="assets/knot-white.svg" alt="" width="72" height="54"><span>${esc(p.name)}</span></div>`;
+            const ready = readyFrom([e.id]);
       return `<article class="event-card${fit === e.id ? ' is-fit' : ''}" style="--i:${i}">
         <div class="event-photo">${img}${fit === e.id ? `<span class="event-ribbon">Good fit for ${guests}</span>` : e.tag ? `<span class="event-ribbon soft">${e.tag}</span>` : ''}</div>
         <div class="event-body">
           <div class="event-badges"><span>${e.feeds}</span><span>${p.lead > RULES.defaultLeadDays ? 'Needs a week' : `${p.lead} days’ notice`}</span></div>
           <h3>${esc(p.name)}</h3>
           <p>${esc(p.desc)}</p>
-          <p class="event-for">${forLine}</p>
-          <p class="event-ready mono">Ready from ${fmtDay(ready)}</p>
-          <button class="button secondary event-build" data-build="${e.id}">${e.gift ? 'Make it a gift' : 'Build it'}</button>
+          <dl class="event-spec">
+            ${e.gift ? '' : `<div><dt>For ${guests} guests</dt><dd>${plural(pl.qty, e.unit)}${pl.label ? ` · ${pl.label.replace('Regular ', '')}` : ''}</dd></div>`}
+            <div><dt>Total</dt><dd>${fmtMoney(pl.total)}</dd></div>
+            <div><dt>Ready from</dt><dd>${fmtDay(ready)}</dd></div>
+          </dl>
+          <button class="button ${fit === e.id ? 'primary' : 'secondary'} event-build" data-build="${e.id}">${e.gift ? 'Make it a gift' : 'Build it'}</button>
         </div>
       </article>`;
     }).join('');
