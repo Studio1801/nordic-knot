@@ -320,35 +320,47 @@ stage.addEventListener('lostpointercapture',e=>releaseCounter(e,false));
 document.querySelector('#stage-shop').addEventListener('click',()=>setCategory(document.querySelector('#stage-shop').dataset.stageCategory));
 
 // ---------- tasting board ----------
-const tasting=$('.tasting'),tasteImage=tasting.querySelector('.tasting-image'),biteButton=$('#bite-action'),biteFeedback=$('#bite-feedback'),tastingList=tasting.querySelector('.tasting-list-link');
+// Tap a pin on the photo or a row in the list: the photo zooms to that part and
+// the panel offers that one item, with its real price, to add to the order.
+const tasting=$('.tasting'),tasteImage=tasting.querySelector('.tasting-image'),biteButton=$('#bite-action'),biteFeedback=$('#bite-feedback'),tastingList=tasting.querySelector('.tasting-list-link'),biteDetail=$('#bite-detail');
 const bites={
- overview:{title:'Find your first bite.',note:'Start with a salted braid, dip it in grainy mustard, then pass the board around.',action:'Browse braids and boards'},
- braid:{title:'Tear into the braid.',note:'Break through the glossy crust and pass a soft piece down the table. The braid is made to share.',action:'Browse braids and boards'},
- dip:{title:'Go grainy.',note:'Whole-grain mustard gives a sharp bite to a warm, salted Nordic-Knot. Try them together.',action:'Add a 4-pack and mustard',items:['salt','mustard']},
- spread:{title:'Make it a board.',note:'Cured meats, cheeses, fruit, olives and a pretzel braid at the center. This one needs at least a week of notice.',action:'Add the charcuterie board',items:['char']}
+ overview:{title:'Find your first bite.',note:'Start with a salted braid, dip it in grainy mustard, then pass the board around.'},
+ braid:{title:'Tear into the braid.',note:'A glossy, hand-shaped braid made to share. Break off a soft piece and pass it down the table.',item:'braid'},
+ dip:{title:'Go grainy.',note:'Nordic-Knot’s whole grain and yellow mustard gives a warm, salted knot a sharp bite. A half pint goes a long way.',item:'mustard'},
+ spread:{title:'Make it a board.',note:'Cured meats, cheeses, fruit, olives and dips around a large braid. Serves 3 to 8, and needs a week’s notice.',item:'char'}
 };
 let biteKey='overview';
+function bitePrice(p){return p.sizes.length>1?`from ${fmtMoney(Math.min(...p.sizes.map(s=>s.cents)))}`:fmtMoney(p.sizes[0].cents)}
+function paintBiteList(){
+ for(const [k,b] of Object.entries(bites)){if(!b.item)continue;const p=byId(b.item);
+  const name=tasting.querySelector(`[data-bp-item="${k}"]`),price=tasting.querySelector(`[data-bp-price="${k}"]`);
+  if(name)name.textContent=p.hidden?'Not on the menu right now':p.name+(p.lead>RULES.defaultLeadDays?' · a week’s notice':'');
+  if(price)price.textContent=p.hidden?'':bitePrice(p);}
+}
 function paintBite(){
- const b=bites[biteKey];
+ const b=bites[biteKey],p=b.item&&byId(b.item);
  tasteImage.dataset.bite=biteKey;
- tasting.querySelectorAll('[data-bite-trigger]').forEach(pin=>pin.setAttribute('aria-pressed',String(pin.dataset.biteTrigger===biteKey)));
+ tasting.querySelectorAll('[data-bite-trigger]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.biteTrigger===biteKey)));
  $('#bite-title').textContent=b.title;$('#bite-note').textContent=b.note;
  biteFeedback.textContent='';tastingList.hidden=true;
- const missing=b.items?.some(id=>byId(id).hidden);
- biteButton.textContent=missing?'Browse braids and boards':b.action;
+ biteButton.disabled=!!p?.hidden;
+ biteButton.textContent=!p?'Start with the braid':p.hidden?'Not on the menu right now':`Add ${p.name} · ${fmtMoney(p.sizes[0].cents)}`;
+ replay(biteDetail,'swap');
 }
-tasting.querySelectorAll('[data-bite-trigger]').forEach(pin=>pin.addEventListener('click',()=>{
- biteKey=biteKey===pin.dataset.biteTrigger?'overview':pin.dataset.biteTrigger;paintBite();
+tasting.querySelectorAll('[data-bite-trigger]').forEach(el=>el.addEventListener('click',()=>{
+ const k=el.dataset.biteTrigger;biteKey=biteKey===k&&el.classList.contains('taste-pin')?'overview':k;paintBite();
 }));
 biteButton.addEventListener('click',()=>{
- const b=bites[biteKey],ids=(b.items??[]).filter(id=>!byId(id).hidden);
- if(!ids.length){setCategory('boards');$('#menu').scrollIntoView();filters.querySelector('[data-filter="boards"]').focus({preventScroll:true});return}
- const msgs=ids.map(id=>add(id,0,{quiet:true}));
- const moved=msgs.find(m=>m.includes('moved'));
- biteFeedback.textContent=(ids.length>1?'Added a 4-pack of knots and house mustard.':'Added the charcuterie board.')+(moved?` Pickup moved to ${fmtDay(chosen)} for the extra notice.`:'');
+ const b=bites[biteKey];
+ if(!b.item){biteKey='braid';paintBite();return}
+ const p=byId(b.item);if(p.hidden)return;
+ renderCounts.hold=!reduceMotion();
+ const box=biteButton.getBoundingClientRect();
+ const msg=add(p.id,0,{quiet:true});
+ if(!flyToOrder({getBoundingClientRect:()=>box},p.img?`assets/${p.img}.webp`:''))renderCounts.hold=false;
+ biteFeedback.textContent=msg.includes('moved')?`Added. Pickup moved to ${fmtDay(chosen)} so it can be ready.`:`Added to your order for ${fmtDay(chosen)}.`;
  tastingList.hidden=false;
 });
-
 // ---------- bake sheet demo ----------
 let demoDay=0;
 const demoOrders=[
@@ -499,8 +511,8 @@ orderDialog.addEventListener('close',updateBar);
 
 // ---------- start ----------
 settleDate();save();
-renderAll();paintBite();
+renderAll();paintBiteList();paintBite();
 // Keep the countdown honest; move the date if a cutoff passes while the page is open.
 setInterval(()=>{const moved=settleDate();if(moved){renderAll();flash(`The cutoff passed. ${moved}`)}else renderCountdown()},30000);
-fetch('/api/menu').then(r=>r.ok?r.json():null).then(d=>{if(applyLiveMenu(d)){liveMenu=true;settleDate();renderAll()}}).catch(()=>{});
+fetch('/api/menu').then(r=>r.ok?r.json():null).then(d=>{if(applyLiveMenu(d)){liveMenu=true;settleDate();renderAll();paintBiteList();paintBite()}}).catch(()=>{});
 try{if(!sessionStorage.getItem('nordic-knot-intro-seen')){intro.showModal();sessionStorage.setItem('nordic-knot-intro-seen','1')}}catch{intro.showModal()}

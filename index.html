@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="salt-counter.css">
 <link rel="stylesheet" href="motion.css">
 <link rel="stylesheet" href="reel.css">
+<link rel="stylesheet" href="board.css">
 <script src="catalog.js" defer></script>
 <script src="site.js" defer></script>
 <script src="reel.js" defer></script>
@@ -86,24 +87,33 @@
  </section>
  <section class="table-spread tasting" id="gathering" aria-labelledby="table-title">
   <figure class="table-image tasting-image" data-bite="overview">
-   <img src="assets/table-feast.webp" alt="Nordic-Knot grazing board with salted pretzel braid, mustard, olives, grapes, cured meats and cheeses" loading="lazy" width="1450" height="1088">
-   <div class="tasting-points" role="group" aria-label="Explore the grazing board">
-    <button class="taste-pin" type="button" data-bite-trigger="braid" aria-pressed="false" aria-controls="bite-detail"><span class="pin-plus" aria-hidden="true"></span><span class="pin-word">The braid</span></button>
-    <button class="taste-pin" type="button" data-bite-trigger="dip" aria-pressed="false" aria-controls="bite-detail"><span class="pin-plus" aria-hidden="true"></span><span class="pin-word">The dip</span></button>
-    <button class="taste-pin" type="button" data-bite-trigger="spread" aria-pressed="false" aria-controls="bite-detail"><span class="pin-plus" aria-hidden="true"></span><span class="pin-word">The spread</span></button>
+   <div class="board-zoom">
+    <img src="assets/table-feast.webp" alt="Nordic-Knot grazing board with salted pretzel braid, mustard, olives, grapes, cured meats and cheeses" loading="lazy" width="1450" height="1088">
+    <div class="tasting-points" role="group" aria-label="Parts of the grazing board">
+     <button class="taste-pin" type="button" data-bite-trigger="braid" aria-pressed="false" aria-controls="bite-detail"><span class="pin-dot" aria-hidden="true">1</span><span class="pin-word">The braid</span></button>
+     <button class="taste-pin" type="button" data-bite-trigger="dip" aria-pressed="false" aria-controls="bite-detail"><span class="pin-dot" aria-hidden="true">2</span><span class="pin-word">The dip</span></button>
+     <button class="taste-pin" type="button" data-bite-trigger="spread" aria-pressed="false" aria-controls="bite-detail"><span class="pin-dot" aria-hidden="true">3</span><span class="pin-word">The spread</span></button>
+    </div>
    </div>
    <figcaption class="tasting-photo-caption">The Nordic-Knot grazing board</figcaption>
   </figure>
   <div class="table-copy tasting-copy">
-   <p class="mono kicker" data-reveal>TAP THE BOARD TO EXPLORE</p>
+   <p class="mono kicker" data-reveal>BUILD YOUR BOARD</p>
    <h2 id="table-title" data-reveal="head" style="--d:1">Pull up<br> a chair.</h2>
-   <div class="bite-detail" id="bite-detail" data-reveal style="--d:2" aria-live="polite">
+   <ol class="board-parts" data-reveal style="--d:2">
+    <li><button class="board-part" type="button" data-bite-trigger="braid" aria-pressed="false" aria-controls="bite-detail"><span class="bp-num">01</span><span class="bp-name"><b>The braid</b><small data-bp-item="braid"></small></span><span class="bp-price" data-bp-price="braid"></span></button></li>
+    <li><button class="board-part" type="button" data-bite-trigger="dip" aria-pressed="false" aria-controls="bite-detail"><span class="bp-num">02</span><span class="bp-name"><b>The dip</b><small data-bp-item="dip"></small></span><span class="bp-price" data-bp-price="dip"></span></button></li>
+    <li><button class="board-part" type="button" data-bite-trigger="spread" aria-pressed="false" aria-controls="bite-detail"><span class="bp-num">03</span><span class="bp-name"><b>The spread</b><small data-bp-item="spread"></small></span><span class="bp-price" data-bp-price="spread"></span></button></li>
+   </ol>
+   <div class="bite-detail" id="bite-detail" data-reveal style="--d:3" aria-live="polite">
     <h3 id="bite-title">Find your first bite.</h3>
     <p id="bite-note">Start with a salted braid, dip it in grainy mustard, then pass the board around.</p>
+    <div class="bite-actions">
+     <button class="button primary" id="bite-action" type="button">Start with the braid</button>
+     <button class="tasting-list-link" type="button" data-open-order hidden>View your order</button>
+    </div>
+    <p id="bite-feedback" class="bite-feedback" role="status"></p>
    </div>
-   <button class="button primary" id="bite-action" type="button">Browse braids and boards</button>
-   <p id="bite-feedback" class="bite-feedback" role="status"></p>
-   <button class="tasting-list-link" type="button" data-open-order hidden>View your order</button>
   </div>
  </section>
 <section class="reel" id="on-tap" aria-labelledby="reel-heading">
