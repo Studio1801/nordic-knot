@@ -1,11 +1,13 @@
 /* "Build your board": the grazing board section */
-.tasting{grid-template-columns:1.62fr 1fr;align-items:center}
-.tasting-image{width:100%;max-width:100%;align-self:center}
+.tasting{grid-template-columns:1.62fr 1fr;align-items:stretch}
+/* the photo always fills its half; a 4:3 layer inside covers it like object-fit,
+   so the pins stay locked to the right spots at any size */
+.tasting-image{width:100%;max-width:100%;align-self:stretch;aspect-ratio:auto;min-height:clamp(380px,44vw,720px);container-type:size}
 .tasting-copy{align-self:stretch}
 
 /* photo: zooms toward the chosen part, the rest dims */
 .tasting-image{overflow:hidden}
-.board-zoom{position:absolute;inset:0;transform-origin:var(--point-x) var(--point-y);transition:transform 1.3s var(--ease-out,cubic-bezier(.16,1,.3,1)),transform-origin 1.3s var(--ease-out,cubic-bezier(.16,1,.3,1))}
+.board-zoom{position:absolute;left:50%;top:50%;width:max(100cqw,133.334cqh);height:max(100cqh,75cqw);translate:-50% -50%;transform-origin:var(--point-x) var(--point-y);transition:transform 1.3s var(--ease-out,cubic-bezier(.16,1,.3,1)),transform-origin 1.3s var(--ease-out,cubic-bezier(.16,1,.3,1))}
 .tasting-image:not([data-bite="overview"]) .board-zoom{transform:scale(1.14)}
 .board-zoom img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .tasting-image::after{background:radial-gradient(circle at var(--point-x) var(--point-y),transparent 0 14%,rgba(7,14,24,.58) 52%);transition:opacity .8s var(--ease-out,ease),background-position .8s}
@@ -52,6 +54,7 @@
 @media(max-width:1100px){.tasting{grid-template-columns:1.25fr 1fr}}
 @media(max-width:780px){
  .tasting{display:block}
+ .tasting-image{aspect-ratio:4/3;min-height:0}
  .pin-word{display:none}
  .taste-pin[aria-pressed="true"] .pin-word{display:block}
  .tasting-copy h2{font-size:clamp(3rem,13vw,4rem)}
