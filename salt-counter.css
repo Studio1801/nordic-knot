@@ -16,10 +16,10 @@ a:focus-visible,button:focus-visible{outline:3px solid #768fff;outline-offset:3p
 .salt-stage{min-height:clamp(510px,51vw,745px);isolation:isolate;position:relative;display:grid;align-items:end;overflow:hidden;color:#fff;background:var(--oven)}
 .salt-plate{position:absolute;inset:0 0 0 27%;z-index:-1;overflow:hidden;isolation:isolate}
 .salt-plate img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 66%}
-.salt-plate[data-plate="flake"] img{object-position:50% 49%}
+.salt-plate[data-plate="variety"] img{object-position:52% 48%}
 .salt-plate[data-plate="table"] img{object-position:57% 55%}
 .salt-plate::after{position:absolute;inset:0;content:"";background:linear-gradient(90deg,#071624 0%,rgba(7,22,36,.76) 15%,rgba(7,22,36,0) 52%);pointer-events:none}
-.salt-plate[data-plate="flake"]::after,.salt-plate[data-plate="table"]::after{background:linear-gradient(90deg,#071624 0%,rgba(7,22,36,.73) 20%,rgba(7,22,36,0) 60%)}
+.salt-plate[data-plate="variety"]::after,.salt-plate[data-plate="table"]::after{background:linear-gradient(90deg,#071624 0%,rgba(7,22,36,.73) 20%,rgba(7,22,36,0) 60%)}
 .fresh-crop{animation:counter-crop .48s cubic-bezier(.16,1,.3,1) both}
 @keyframes counter-crop{from{opacity:.72;transform:scale(1.035)}to{opacity:1;transform:none}}
 .stage-copy{position:relative;margin-left:clamp(1.15rem,5.2vw,6rem);padding:2rem 1rem clamp(2.4rem,5.5vw,5.5rem) 0;max-width:max-content}
@@ -97,9 +97,9 @@ a:focus-visible,button:focus-visible{outline:3px solid #768fff;outline-offset:3p
  .salt-stage{min-height:clamp(495px,103vw,600px)}
  .salt-plate{inset:0 0 0 0}
  .salt-plate img{object-position:50% 57%}
- .salt-plate[data-plate="flake"] img{object-position:64% 44%}
+ .salt-plate[data-plate="variety"] img{object-position:58% 46%}
  .salt-plate[data-plate="table"] img{object-position:62% 40%}
- .salt-plate::after,.salt-plate[data-plate="flake"]::after,.salt-plate[data-plate="table"]::after{background:linear-gradient(0deg,#071624 0%,rgba(7,22,36,.82) 15%,rgba(7,22,36,.07) 51%,rgba(7,22,36,0) 69%)}
+ .salt-plate::after,.salt-plate[data-plate="variety"]::after,.salt-plate[data-plate="table"]::after{background:linear-gradient(0deg,#071624 0%,rgba(7,22,36,.82) 15%,rgba(7,22,36,.07) 51%,rgba(7,22,36,0) 69%)}
  .stage-copy{margin-left:1rem;padding:1rem .65rem 1.35rem 0}
  .stage-kicker{font-size:.62rem;margin-bottom:.55rem}
  .stage-copy h1{font-size:clamp(3.35rem,12.5vw,5rem);white-space:normal;line-height:.85;max-width:12ch}

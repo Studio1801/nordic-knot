@@ -35,7 +35,7 @@
   // [id, category, name, description, lead days, photo, Square item no., Square name, sizes, sizes confirmed?]
   const PRODUCTS = [
     ['salt', 'knots', 'Traditional Nordic-Knot', 'The signature salted knot. Vegan.', 3, 'salted', 78, 'Traditional Nordic-Knot Pretzel', knotSizes, true],
-    ['variety', 'knots', 'Pretzel Variety Pack', 'Baker’s choice of salted, Cinnamon Sugar, Everything and Cheese-topped pretzels.', 3, 'variety-tray', 80, 'Nordic-Knot Pretzel Variety Pack', knotSizes, false],
+    ['variety', 'knots', 'Pretzel Variety Pack', 'Baker’s choice of salted, Cinnamon Sugar, Everything and Cheese-topped pretzels.', 3, 'variety-basket-1200', 80, 'Nordic-Knot Pretzel Variety Pack', knotSizes, false],
     ['croissant', 'knots', 'Pretzel Croissants', 'Flaky, scratch-made pastry with a pretzel finish. Plain sesame, chocolate and salt, or mixed. Baked one day a week.', 3, 'croissant', 84, 'Pretzel Croissants (Plain or Chocolate)', croissantSizes, true],
     ['unsalted', 'knots', 'Traditional Nordic-Knot, Unsalted', 'The classic knot without the salt topping. Good for freezing and reheating. Vegan.', 3, '', 79, 'Traditional Nordic-Knot Pretzel, Unsalted', knotSizes, false],
     ['dogs', 'knots', 'Pretzel Dogs', 'All-beef hot dogs wrapped in pretzel dough and topped with sesame.', 3, '', 81, 'Pretzel Dogs', knotSizes, false],
