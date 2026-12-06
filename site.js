@@ -56,15 +56,17 @@ function timeLeft(ms){
 
 // ---------- Saturday picker ----------
 function renderDates(){
- const first=earliest(),shown=visible();
+ const shown=visible(),firstOk=earliest();
  dates.innerHTML=shownDays().map(d=>{
-  const blocked=first!=null&&d<first;
+  const blocked=firstOk!=null&&d<firstOk;
   const ready=shown.filter(p=>canMake(p,d,now())).length;
   const label=`${longDay(d)}${blocked?', too soon for your order':`, ${ready} of ${shown.length} items can be ready`}`;
   return `<button class="date" data-date="${d}" aria-pressed="${d===chosen}" aria-label="${label}"${blocked?' disabled':''}><span>${fmtDay(d,{month:'short'})}</span><b>${new Date(d).getUTCDate()}</b><small>${blocked?'too soon':ready===shown.length?'all ready':`${ready} ready`}</small></button>`;
  }).join('');
  const shownReady=shown.filter(p=>canMake(p,chosen,now())).length;
- dateNote.innerHTML=`${longDay(chosen)}<span>${itemCount()?`Everything in your order can be ready.`:shownReady===shown.length?'Every item can be ready.':`${shownReady} of ${shown.length} items can be ready. Boards need a week.`}</span>`;
+ const first=earliest(),boardFirst=earliestFor(products.filter(p=>p.lead>RULES.defaultLeadDays&&!p.hidden),now());
+ const head=itemCount()?`Earliest pickup for your order: ${fmtDay(first)}`:`Earliest pickup: ${fmtDay(first)}`;
+ dateNote.innerHTML=`${head}<span>${itemCount()?(chosen===first?'Everything in your order can be ready.':`You picked ${fmtDay(chosen)}. Everything can be ready.`):shownReady===shown.length?`You picked ${fmtDay(chosen)}. Every item can be ready.`:`You picked ${fmtDay(chosen)}. Boards need a week, so they’re ready from ${fmtDay(boardFirst)}.`}</span>`;
  renderCountdown();
 }
 function renderCountdown(){
@@ -120,6 +122,7 @@ function pickupCard(){
   <p class="mono kicker">PICKUP</p>
   <p class="pickup-when">${longDay(chosen)}</p>
   <p>${esc(RULES.location.spot)}, ${esc(RULES.location.name)}<br>${esc(RULES.location.address)}</p>
+  <p class="pickup-hours">There’s no walk-in counter. Your order waits for you in the cabinet.</p>
   <p class="pickup-hours">Cabinet hours: to be confirmed ${sample}</p>
   <p class="pickup-cutoff" data-countdown></p>
   ${step==='cart'?'<button class="text-button" data-change-date>Change date</button>':''}
