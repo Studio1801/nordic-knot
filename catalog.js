@@ -47,7 +47,7 @@
     ['minis', 'boards', 'Charcuterie with Mini Pretzels', 'A charcuterie spread with eight signature mini knots. Serves 3 to 8.', 7, '', 122, 'Charcuterie Mini Pretzels', one(15900), true],
     ['party', 'gifts', 'Pretzel Party Box', 'A decorative braid and a baker’s assortment of knots in mixed sizes. Suggested for up to 20.', 3, 'party', 6, 'Pretzel Party Box', one(15900), true],
     ['gift', 'gifts', 'Scandinavian SORT GIPT Box', 'Signature pretzels and a sample of best-selling dips in a gift box.', 3, 'gift', 150, 'Scandinavian SORT GIPT Box', one(7900), true],
-    ['sauce', 'dips', 'Awesome Sauce', 'Creamy cheddar with whole grain mustard, Worcestershire sauce and cayenne. Half pint.', 3, 'sauce', 121, 'Awesome Sauce', one(700), true],
+    ['sauce', 'dips', 'Awesome Sauce', 'Creamy cheddar with whole grain mustard, Worcestershire sauce and cayenne. Half pint.', 3, '', 121, 'Awesome Sauce', one(700), true],
     ['mustard', 'dips', 'House Mustard', 'Nordic-Knot’s signature whole grain and yellow mustard. Half pint.', 3, '', 53, 'Mustard', one(700), true],
     ['beer', 'dips', 'Beer Cheese', 'Thick, spreadable Carr Valley beer cheese. Half pint.', 3, '', 10, 'Beer Cheese', one(700), true],
     ['brown', 'dips', 'Brown Sugar Cinnamon Cream Cheese', 'Whipped cream cheese for a Cinnamon Sugar pretzel or braid. Half pint.', 3, '', 91, 'Brown Sugar and Cinnamon Cream Cheese', one(700), true],
