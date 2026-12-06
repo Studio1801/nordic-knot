@@ -1,88 +1,205 @@
 'use strict';
+// Ordering flow: menu, smarter Saturday picker, in-house cart and checkout.
+// Menu data and date rules live in catalog.js (window.NK), shared with /api/checkout.
+const {RULES,PRODUCTS:products,byId,canMake,leadOf,pickupDays,earliestFor,cutoff,validate,fmtDay,fmtMoney}=NK;
 const STORE='https://www.nordic-knot.com/s/order';
-const products=[
- ['salt','knots','Traditional Nordic-Knot','The signature salted knot. Vegan.','$28–$156',3,'salted',78],
- ['variety','knots','Pretzel Variety Pack','Baker’s choice of salted, Cinnamon Sugar, Everything and Cheese-topped pretzels.','$28–$156',3,'variety-tray',80],
- ['croissant','knots','Pretzel Croissants','Flaky, scratch-made pastry with a pretzel finish. Plain sesame or chocolate and salt.','$28–$84',3,'croissant',84],
- ['unsalted','knots','Traditional Nordic-Knot, Unsalted','The classic knot without the salt topping. Good for freezing and reheating. Vegan.','$28–$156',3,'',79],
- ['dogs','knots','Pretzel Dogs','All-beef hot dogs wrapped in pretzel dough and topped with sesame.','$28–$156',3,'',81],
- ['braid','boards','Large Pretzel Braid','A gift-boxed, hand-shaped braid for the table.','$28',3,'',7],
- ['everything','boards','Everything Pretzel Braid','Gift-boxed braid topped with Nordic-Knot’s Everything seasoning.','$28',3,'braid',89],
- ['cinnamon','boards','Cinnamon Sugar Pretzel Braid','A large braid filled with cinnamon sugar. Dip sold separately.','$28',3,'',90],
- ['salmon','boards','Nordic Smoked Salmon with Everything Braid','Smoked salmon, whipped cream cheese, capers and fresh vegetables. Serves 3 to 5.','$96',7,'salmon',106],
- ['char','boards','Charcuterie with Pretzel Braid','Cured meats, cheeses, fruit, olives, vegetables and dips, with a large braid. Serves 3 to 8.','$159',7,'charcuterie',77],
- ['minis','boards','Charcuterie with Mini Pretzels','A charcuterie spread with eight signature mini knots. Serves 3 to 8.','$159',7,'',122],
- ['party','gifts','Pretzel Party Box','A decorative braid and a baker’s assortment of knots in mixed sizes. Suggested for up to 20.','$159',3,'party',6],
- ['gift','gifts','Scandinavian SORT GIPT Box','Signature pretzels and a sample of best-selling dips in a gift box.','$79',3,'gift',150],
- ['sauce','dips','Awesome Sauce','Creamy cheddar with whole grain mustard, Worcestershire sauce and cayenne. Half pint.','$7',3,'sauce',121],
- ['mustard','dips','House Mustard','Nordic-Knot’s signature whole grain and yellow mustard. Half pint.','$7',3,'',53],
- ['beer','dips','Beer Cheese','Thick, spreadable Carr Valley beer cheese. Half pint.','$7',3,'',10],
- ['brown','dips','Brown Sugar Cinnamon Cream Cheese','Whipped cream cheese for a Cinnamon Sugar pretzel or braid. Half pint.','$7',3,'',91],
- ['whipped','dips','Plain Whipped Cream Cheese','A classic for pretzels and braids. Half pint.','$6',3,'',50],
- ['cranberry','dips','Cranberry Honey Dijon','Sweet and a little spicy. Blended at the bakery.','$7',3,'',140]
-].map(([id,cat,name,desc,price,lead,img,sq])=>({id,cat,name,desc,price,lead,img,sq}));
-const orderUrl=p=>`${STORE}?item=${p.sq}`;
-// Square item names, so live prices from /api/menu can be matched to the cards above.
-const squareNames={salt:'Traditional Nordic-Knot Pretzel',variety:'Nordic-Knot Pretzel Variety Pack',croissant:'Pretzel Croissants (Plain or Chocolate)',unsalted:'Traditional Nordic-Knot Pretzel, Unsalted',dogs:'Pretzel Dogs',braid:'Braid - Large',everything:'Everything Pretzel - Braid',cinnamon:'Cinnamon Sugar Pretzel - Braid',salmon:'Nordic Smoked Salmon with Everything Braid Platter',char:'Charcuterie Pretzel Braid',minis:'Charcuterie Mini Pretzels',party:'Pretzel Party Box',gift:'Scandinavian SORT GIPT Box',sauce:'Awesome Sauce',mustard:'Mustard',beer:'Beer Cheese',brown:'Brown Sugar and Cinnamon Cream Cheese',whipped:'Whipped Cream Cheese (plain)',cranberry:'Cranberry Honey Dijon'};
-const squish=t=>String(t).toLowerCase().replace(/[^a-z0-9]/g,'');
-const dollars=c=>'$'+(c%100?(c/100).toFixed(2):String(c/100));
-let liveMenu=false;
-function applyLiveMenu(data){
- if(!Array.isArray(data?.items)||!data.items.length)return false;
- const byName=new Map(data.items.map(i=>[squish(i.name),i]));
- for(const p of products){
-  const hit=byName.get(squish(squareNames[p.id]||p.name));
-  p.hidden=!hit;
-  if(hit)p.price=hit.min===hit.max?dollars(hit.min):`${dollars(hit.min)}–${dollars(hit.max)}`;
- }
- return true;
-}
 const categories={all:'All bakes',knots:'Knots & pastry',boards:'Braids & boards',gifts:'Boxes & gifts',dips:'Dips'};
-const dates=document.querySelector('#dates'),filters=document.querySelector('#filters'),items=document.querySelector('#products'),countText=document.querySelector('#menu-count'),dateNote=document.querySelector('#date-note'),demo=document.querySelector('#demo-dialog'),policy=document.querySelector('#policy-dialog'),toast=document.querySelector('#toast');
-const DAY=86400000, zone='America/New_York';
-function dateOnly(now){
- const fmt=new Intl.DateTimeFormat('en-US',{timeZone:zone,year:'numeric',month:'numeric',day:'numeric'});
- const p=Object.fromEntries(fmt.formatToParts(now).map(x=>[x.type,x.value]));
- return Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day));
-}
-const base=dateOnly(new Date());
-function nextSaturdays(start,num=4){
- const d=new Date(start);
- let ahead=(6-d.getUTCDay()+7)%7;
- while(ahead<3)ahead+=7;
- return Array.from({length:num},(_,i)=>new Date(start+(ahead+7*i)*DAY));
-}
-const saturdays=nextSaturdays(base);
-const full=d=>d.toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'});
-const short=d=>d.toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'});
-const month=d=>d.toLocaleDateString('en-US',{timeZone:'UTC',month:'short'});
+const $=s=>document.querySelector(s);
+const dates=$('#dates'),filters=$('#filters'),items=$('#products'),countText=$('#menu-count'),dateNote=$('#date-note'),countdown=$('#countdown'),orderDialog=$('#order-dialog'),orderBody=$('#order-body'),demo=$('#demo-dialog'),policy=$('#policy-dialog'),intro=$('#intro-dialog'),toast=$('#toast');
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=()=>Date.now();
+const longDay=d=>fmtDay(d,{weekday:'long',month:'long',day:'numeric'});
+const cutoffText=d=>new Date(d).toLocaleString('en-US',{timeZone:RULES.timezone,weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const cutoffDay=d=>new Date(d).toLocaleDateString('en-US',{timeZone:RULES.timezone,weekday:'short',month:'short',day:'numeric'});
 function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 function write(key,val){try{localStorage.setItem(key,JSON.stringify(val))}catch{}}
-let chosen=Math.max(0,saturdays.findIndex(d=>+d===read('nordic-knot-date-v1',null))),category='knots';
-const isReady=p=>((+saturdays[chosen]-base)/DAY)>=p.lead;
-function renderDates(){
- dates.innerHTML=saturdays.map((d,i)=>`<button class="date" data-date="${i}" aria-pressed="${i===chosen}" aria-label="${full(d)}"><span>${month(d)}</span><b>${d.getUTCDate()}</b></button>`).join('');
- const shown=products.filter(p=>!p.hidden),planned=shown.filter(isReady).length;
- dateNote.textContent=`${full(saturdays[chosen])} · ${planned===shown.length?'All items have enough lead time':'Some boards need a later Saturday'}`;
+const sample='<span class="sample-tag" title="Not yet confirmed with the bakery">sample</span>';
+
+// ---------- state ----------
+let category='knots',liveMenu=false,step='cart',details={name:'',email:'',phone:'',note:''},lastOrder=null;
+const sizeChoice=Object.create(null);
+let cart=Object.create(null); // "id:sizeIndex" -> qty
+for(const [k,n] of Object.entries(read('nordic-knot-order-v2',{})??{})){
+ const [id,s]=k.split(':');const p=byId(id);
+ if(p&&p.sizes[+s]&&Number.isInteger(n)&&n>0)cart[k]=Math.min(n,49);
 }
+let chosen=read('nordic-knot-pickup-v2',null);
+const visible=()=>products.filter(p=>!p.hidden);
+const lines=()=>Object.entries(cart).map(([k,qty])=>{const [id,s]=k.split(':');return {key:k,id,size:+s,qty,p:byId(id)}});
+const cartProducts=()=>lines().map(l=>l.p);
+const itemCount=()=>Object.values(cart).reduce((a,b)=>a+b,0);
+const subtotal=()=>lines().reduce((a,l)=>a+l.p.sizes[l.size].cents*l.qty,0);
+const earliest=()=>earliestFor(cartProducts(),now());
+const cartLead=()=>leadOf(cartProducts());
+function save(){write('nordic-knot-order-v2',cart);write('nordic-knot-pickup-v2',chosen)}
+
+// Keep the pickup date valid for everything in the order. Returns a message if it moved.
+function settleDate(){
+ const first=earliest(),days=pickupDays(now());
+ const valid=chosen!=null&&chosen>=first&&cartProducts().every(p=>canMake(p,chosen,now()))&&now()<=cutoff(chosen,RULES.defaultLeadDays);
+ if(valid)return '';
+ const had=chosen!=null;chosen=first??days[0];save();
+ return had?`Pickup moved to ${fmtDay(chosen)}.`:'';
+}
+function shownDays(){
+ const days=pickupDays(now());
+ if(chosen!=null&&!days.includes(chosen)){days.push(chosen);days.sort((a,b)=>a-b);}
+ return days.slice(0,Math.max(RULES.saturdaysShown,days.indexOf(chosen)+1));
+}
+function timeLeft(ms){
+ if(ms<=0)return 'cutoff passed';
+ const m=Math.floor(ms/60000),d=Math.floor(m/1440),h=Math.floor(m%1440/60),min=m%60;
+ if(d)return `${d} day${d>1?'s':''} ${h} hr${h!==1?'s':''} left`;
+ if(h)return `${h} hr${h>1?'s':''} ${min} min left`;
+ return `${min} min left`;
+}
+
+// ---------- Saturday picker ----------
+function renderDates(){
+ const first=earliest(),shown=visible();
+ dates.innerHTML=shownDays().map(d=>{
+  const blocked=first!=null&&d<first;
+  const ready=shown.filter(p=>canMake(p,d,now())).length;
+  const label=`${longDay(d)}${blocked?', too soon for your order':`, ${ready} of ${shown.length} items can be ready`}`;
+  return `<button class="date" data-date="${d}" aria-pressed="${d===chosen}" aria-label="${label}"${blocked?' disabled':''}><span>${fmtDay(d,{month:'short'})}</span><b>${new Date(d).getUTCDate()}</b><small>${blocked?'too soon':ready===shown.length?'all ready':`${ready} ready`}</small></button>`;
+ }).join('');
+ const shownReady=shown.filter(p=>canMake(p,chosen,now())).length;
+ dateNote.innerHTML=`${longDay(chosen)}<span>${itemCount()?`Everything in your order can be ready.`:shownReady===shown.length?'Every item can be ready.':`${shownReady} of ${shown.length} items can be ready. Boards need a week.`}</span>`;
+ renderCountdown();
+}
+function renderCountdown(){
+ const c=cutoff(chosen,cartLead());
+ const html=`Order by <b>${cutoffText(c)}</b> ${sample}<span class="countdown-left">${timeLeft(c-now())}</span>`;
+ countdown.innerHTML=html;
+ document.querySelectorAll('[data-countdown]').forEach(el=>el.innerHTML=html);
+}
+
+// ---------- menu ----------
 function renderFilters(){
  filters.innerHTML=Object.entries(categories).map(([k,t])=>`<button data-filter="${k}" aria-pressed="${category===k}">${t}</button>`).join('');
 }
+function priceLabel(p){
+ const c=p.sizes.map(s=>s.cents);const lo=Math.min(...c),hi=Math.max(...c);
+ return lo===hi?fmtMoney(lo):`${fmtMoney(lo)}–${fmtMoney(hi)}`;
+}
 function renderProducts(){
- const listed=products.filter(p=>!p.hidden&&(category==='all'||p.cat===category));
- countText.textContent=`${listed.length} selections · ${liveMenu?'Live prices from Square':'Guide prices from the live catalog'}`;
+ const listed=visible().filter(p=>category==='all'||p.cat===category);
+ countText.textContent=`${listed.length} selections · ${liveMenu?'Live menu from Square':'Prices from the live store'}`;
  items.innerHTML=listed.map(p=>{
-  const available=isReady(p);
+  const ready=canMake(p,chosen,now()),first=earliestFor([p],now());
+  const sel=sizeChoice[p.id]??0,size=p.sizes[sel];
+  const inOrder=lines().filter(l=>l.id===p.id).reduce((a,l)=>a+l.qty,0);
   const img=p.img?`<img class="product-image" src="assets/${p.img}.webp" loading="lazy" alt="" width="240" height="104">`:`<div class="no-image" aria-hidden="true"><img src="assets/knot.svg" alt="" width="38" height="32" style="filter:brightness(.38)"></div>`;
-  const btn=`<a class="add" href="${orderUrl(p)}" target="_blank" rel="noopener" aria-label="Order ${p.name} in Nordic-Knot’s Square store (opens in a new tab)">Order</a>`;
-  return `<article class="product ${p.img?"has-photo":"text-product"}">${img}<div class="product-copy"><h3>${p.name}</h3><p>${p.desc}</p>${available?'':`<span class="product-meta">Choose a later Saturday</span>`}</div><div class="product-actions"><small>${p.price}</small>${btn}</div></article>`;
+  const sizes=p.sizes.length>1?`<label class="size-pick"><span class="sr-only">Size for ${esc(p.name)}</span><select data-size-for="${p.id}">${p.sizes.map((s,i)=>`<option value="${i}"${i===sel?' selected':''}>${esc(s.label)} · ${fmtMoney(s.cents)}</option>`).join('')}</select></label>${p.sizesConfirmed?'':`<span class="product-meta">Sizes copied from the Traditional knot ${sample}</span>`}`:'';
+  const when=ready?`<span class="product-meta ready">Ready ${fmtDay(chosen)} · order by ${cutoffDay(cutoff(chosen,p.lead))}</span>`:`<span class="product-meta later">Needs ${p.lead} days’ notice · earliest ${fmtDay(first)}</span>`;
+  return `<article class="product ${p.img?'has-photo':'text-product'}">${img}<div class="product-copy"><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>${sizes}${when}</div><div class="product-actions"><small>${p.sizes.length>1?fmtMoney(size.cents):priceLabel(p)}</small><button class="add" data-add="${p.id}" aria-label="Add ${esc(p.name)}${p.sizes.length>1?', '+esc(size.label):''} to your order">Add</button>${inOrder?`<span class="in-order">${inOrder} in order</span>`:''}</div></article>`;
  }).join('');
 }
-function render(){renderDates();renderFilters();renderProducts()}
+function renderCounts(){document.querySelectorAll('[data-count]').forEach(s=>s.textContent=itemCount())}
+function renderAll(){renderDates();renderFilters();renderProducts();renderCounts();if(orderDialog.open)renderOrder()}
 function setCategory(next){category=next;renderFilters();renderProducts()}
-function flash(msg){
- toast.textContent=msg;toast.classList.add('show');clearTimeout(flash.t);flash.t=setTimeout(()=>toast.classList.remove('show'),2200);
+function flash(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(flash.t);flash.t=setTimeout(()=>toast.classList.remove('show'),3200)}
+
+function add(id,size=sizeChoice[id]??0,{quiet=false}={}){
+ const p=byId(id);if(!p||p.hidden)return '';
+ const key=`${id}:${size}`;cart[key]=Math.min(49,(cart[key]||0)+1);
+ const moved=settleDate();save();renderAll();
+ const msg=moved?`Added ${p.name}. ${moved.replace('.','')}: it needs ${p.lead} days’ notice.`:`Added ${p.name}${p.sizes.length>1?`, ${p.sizes[size].label}`:''}.`;
+ if(!quiet)flash(msg);
+ return msg;
 }
+function change(key,delta){
+ const n=Math.max(0,Math.min(49,(cart[key]||0)+delta));
+ if(n)cart[key]=n;else delete cart[key];
+ settleDate();save();renderAll();
+}
+
+// ---------- order drawer ----------
+function pickupCard(){
+ return `<section class="pickup-card" aria-label="Pickup details">
+  <p class="mono kicker">PICKUP</p>
+  <p class="pickup-when">${longDay(chosen)}</p>
+  <p>${esc(RULES.location.spot)}, ${esc(RULES.location.name)}<br>${esc(RULES.location.address)}</p>
+  <p class="pickup-hours">Cabinet hours: to be confirmed ${sample}</p>
+  <p class="pickup-cutoff" data-countdown></p>
+  ${step==='cart'?'<button class="text-button" data-change-date>Change date</button>':''}
+ </section>`;
+}
+const stepNames={cart:'1. Order',details:'2. Your details',review:'3. Review'};
+function stepper(){return `<ol class="steps">${Object.entries(stepNames).map(([k,t])=>`<li${k===step?' aria-current="step"':''}>${t}</li>`).join('')}</ol>`}
+function lineList(editable){
+ return `<ul class="cart-items">${lines().map(l=>{const s=l.p.sizes[l.size];return `<li><div><strong>${esc(l.p.name)}</strong><p>${l.p.sizes.length>1?esc(s.label)+' · ':''}${fmtMoney(s.cents)} each</p></div>${editable?`<div class="quantity"><button data-qty="${l.key}" data-delta="-1" aria-label="Remove one ${esc(l.p.name)}">−</button><b aria-label="Quantity ${l.qty}">${l.qty}</b><button data-qty="${l.key}" data-delta="1" aria-label="Add one ${esc(l.p.name)}"${l.qty>=49?' disabled':''}>+</button></div>`:`<b class="line-qty">× ${l.qty}</b>`}<span class="line-total">${fmtMoney(s.cents*l.qty)}</span></li>`}).join('')}</ul>
+ <p class="subtotal"><span>Subtotal</span><b>${fmtMoney(subtotal())}</b></p><p class="fine">Any tax is added at payment.</p>`;
+}
+function renderOrder(){
+ const title=$('#order-title');
+ if(step==='done'&&lastOrder){
+  title.textContent='Order preview sent.';
+  orderBody.innerHTML=`<p class="done-id mono">PREVIEW ${esc(lastOrder.ref)}</p>
+   <p>Thanks, ${esc(lastOrder.first)}. This is what the customer would see after paying.</p>
+   <div class="notice"><b>Nothing was charged.</b> This preview isn’t connected to Square yet. Once it is, this step takes the customer to Square to pay, and the order lands in the bakery’s Square dashboard.</div>
+   <section class="pickup-card"><p class="mono kicker">PICKUP</p><p class="pickup-when">${longDay(lastOrder.day)}</p><p>${esc(RULES.location.spot)}, ${esc(RULES.location.name)}<br>${esc(RULES.location.address)}</p></section>
+   <ul class="cart-items">${lastOrder.lines.map(l=>`<li><div><strong>${esc(l.name)}</strong><p>${l.size==='Each'?'':esc(l.size)}</p></div><b class="line-qty">× ${l.qty}</b><span class="line-total">${fmtMoney(l.total)}</span></li>`).join('')}</ul>
+   <p class="subtotal"><span>Subtotal</span><b>${fmtMoney(lastOrder.subtotal)}</b></p>
+   <div class="order-actions"><button class="button primary" data-open-demo>See it on the bake sheet</button><button class="button secondary" data-new-order>Start a new order</button></div>`;
+  return;
+ }
+ title.textContent={cart:'Your order.',details:'Your details.',review:'Check and place.'}[step];
+ if(!itemCount()&&step!=='cart')step='cart';
+ if(step==='cart'){
+  orderBody.innerHTML=stepper()+(itemCount()?pickupCard()+lineList(true)+`<div class="order-actions"><button class="button primary" data-step="details">Continue</button></div>`:`<p class="empty">Your order is empty. Add something from the menu and the pickup date sorts itself out.</p><button class="button secondary" data-close>Back to the menu</button>`);
+ }else if(step==='details'){
+  orderBody.innerHTML=stepper()+`<form class="details-form" id="details-form" novalidate>
+   <label>Name<input name="name" autocomplete="name" required value="${esc(details.name)}"></label>
+   <label>Email<input name="email" type="email" autocomplete="email" required value="${esc(details.email)}"><small>For the order confirmation.</small></label>
+   <label>Phone <span class="optional">optional</span><input name="phone" type="tel" autocomplete="tel" value="${esc(details.phone)}"></label>
+   <label>Anything the bakery should know? <span class="optional">optional</span><textarea name="note" rows="3" maxlength="300">${esc(details.note)}</textarea></label>
+   <p class="form-error" id="form-error" role="alert"></p>
+   <div class="order-actions"><button class="button primary" type="submit">Review order</button><button class="button secondary" type="button" data-step="cart">Back</button></div>
+  </form>`;
+ }else{
+  orderBody.innerHTML=stepper()+pickupCard()+lineList(false)+`
+   <ul class="reminders">
+    <li>Your order waits in the cabinet on <b>${longDay(chosen)}</b>.</li>
+    <li>Orders can’t be refunded or cancelled. To ask about rescheduling, email <a href="mailto:${RULES.email}">${RULES.email}</a>.</li>
+   </ul>
+   <label class="confirm"><input type="checkbox" id="confirm-date"> I’ve checked my pickup date.</label>
+   <p class="form-error" id="place-error" role="alert"></p>
+   <div class="order-actions"><button class="button primary" data-place>Place order · ${fmtMoney(subtotal())}</button><button class="button secondary" data-step="details">Back</button></div>
+   <p class="fine">Preview: nothing is charged or sent. Payment will run through Square.</p>`;
+ }
+ renderCountdown();
+}
+function openOrder(at='cart'){step=at;renderOrder();if(!orderDialog.open)orderDialog.showModal()}
+
+async function placeOrder(btn){
+ const err=$('#place-error');
+ if(!$('#confirm-date').checked){err.textContent='Please tick the box to confirm your pickup date.';$('#confirm-date').focus();return}
+ const v=validate(lines().map(l=>({id:l.id,size:l.size,qty:l.qty})),chosen,now());
+ if(!v.ok){err.textContent=v.problems.join(' ');settleDate();renderAll();return}
+ btn.disabled=true;btn.textContent='Placing order…';
+ // Only checks whether checkout is live. No order details leave the browser until it is.
+ let live=false;
+ try{const r=await fetch('/api/checkout',{headers:{Accept:'application/json'}});live=r.ok&&(await r.json()).live===true}catch{}
+ if(live){
+  try{
+   const r=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lines:v.lines.map(l=>({id:l.id,size:l.sizeIndex,qty:l.qty})),pickupDay:chosen,customer:details})});
+   const out=await r.json();
+   if(r.ok&&out.url){location.href=out.url;return}
+   err.textContent=(out.problems||[]).join(' ')||'Checkout is unavailable right now. Please try again.';
+  }catch{err.textContent='Checkout is unavailable right now. Please try again.'}
+  btn.disabled=false;btn.textContent=`Place order · ${fmtMoney(subtotal())}`;return;
+ }
+ const ref='NK-'+String(Math.floor(1000+Math.random()*9000));
+ lastOrder={ref,first:details.name.trim().split(/\s+/)[0]||'friend',day:chosen,lines:v.lines,subtotal:v.subtotal};
+ const previews=read('nordic-knot-preview-orders',[])||[];
+ previews.push({ref,first:lastOrder.first,day:chosen,lines:v.lines.map(l=>({id:l.id,sizeIndex:l.sizeIndex,qty:l.qty}))});
+ write('nordic-knot-preview-orders',previews.slice(-20));
+ cart=Object.create(null);save();step='done';renderAll();renderOrder();
+ $('#order-title').focus?.();
+}
+
+// ---------- hero counter ----------
 const counterScenes={
  salt:{image:'salt-fall',alt:'Coarse salt falling over a stack of glossy Nordic-Knot pretzels',w:980,h:1470,words:['Malt.','Salt.','Gone.'],note:'A glossy crust, coarse salt and that first soft pull. Hand-shaped in Northern Virginia.',caption:'THE TRADITIONAL KNOT',ask:'Shop the knots',filter:'knots',announce:'The Salted, traditional Nordic-Knot pretzels'},
  flake:{image:'croissant',alt:'Dark, laminated pretzel croissants on parchment with visible flaky layers',w:1000,h:1000,words:['Crackly.','Flaky.','Salty.'],note:'A pretzel on the outside, a croissant in the middle. Try sesame or chocolate and salt.',caption:'THE PRETZEL CROISSANT',ask:'Shop knots and pastry',filter:'knots',announce:'The Flaky, pretzel croissants'},
@@ -143,55 +260,38 @@ stage.addEventListener('pointerup',e=>releaseCounter(e,true));
 stage.addEventListener('pointercancel',e=>releaseCounter(e,false));
 stage.addEventListener('lostpointercapture',e=>releaseCounter(e,false));
 document.querySelector('#stage-shop').addEventListener('click',()=>setCategory(document.querySelector('#stage-shop').dataset.stageCategory));
-const tasting=document.querySelector('.tasting');
-const tasteImage=tasting.querySelector('.tasting-image');
-const biteButton=document.querySelector('#bite-action');
-const biteFeedback=document.querySelector('#bite-feedback');
+
+// ---------- tasting board ----------
+const tasting=$('.tasting'),tasteImage=tasting.querySelector('.tasting-image'),biteButton=$('#bite-action'),biteFeedback=$('#bite-feedback'),tastingList=tasting.querySelector('.tasting-list-link');
 const bites={
  overview:{title:'Find your first bite.',note:'Start with a salted braid, dip it in grainy mustard, then pass the board around.',action:'Browse braids and boards'},
  braid:{title:'Tear into the braid.',note:'Break through the glossy crust and pass a soft piece down the table. The braid is made to share.',action:'Browse braids and boards'},
- dip:{title:'Go grainy.',note:'Whole-grain mustard gives a sharp bite to a warm, salted Nordic-Knot. Try them together.',action:'Order the house mustard',items:['mustard']},
- spread:{title:'Make it a board.',note:'Cured meats, cheeses, fruit, olives and a pretzel braid at the center. This one needs at least a week of notice.',action:'Order the charcuterie board',items:['char']}
+ dip:{title:'Go grainy.',note:'Whole-grain mustard gives a sharp bite to a warm, salted Nordic-Knot. Try them together.',action:'Add a 4-pack and mustard',items:['salt','mustard']},
+ spread:{title:'Make it a board.',note:'Cured meats, cheeses, fruit, olives and a pretzel braid at the center. This one needs at least a week of notice.',action:'Add the charcuterie board',items:['char']}
 };
 let biteKey='overview';
-function paintBite(showCopy=true){
- const b=bites[biteKey],needsDate=b.items?.some(id=>!isReady(products.find(p=>p.id===id)));
- if(showCopy){
-  tasteImage.dataset.bite=biteKey;
-  tasting.querySelectorAll('[data-bite-trigger]').forEach(pin=>pin.setAttribute('aria-pressed',String(pin.dataset.biteTrigger===biteKey)));
-  document.querySelector('#bite-title').textContent=b.title;
-  document.querySelector('#bite-note').textContent=b.note;
-  biteFeedback.textContent='';
- }
- biteButton.textContent=needsDate?'Choose a later Saturday':b.action;
+function paintBite(){
+ const b=bites[biteKey];
+ tasteImage.dataset.bite=biteKey;
+ tasting.querySelectorAll('[data-bite-trigger]').forEach(pin=>pin.setAttribute('aria-pressed',String(pin.dataset.biteTrigger===biteKey)));
+ $('#bite-title').textContent=b.title;$('#bite-note').textContent=b.note;
+ biteFeedback.textContent='';tastingList.hidden=true;
+ const missing=b.items?.some(id=>byId(id).hidden);
+ biteButton.textContent=missing?'Browse braids and boards':b.action;
 }
 tasting.querySelectorAll('[data-bite-trigger]').forEach(pin=>pin.addEventListener('click',()=>{
  biteKey=biteKey===pin.dataset.biteTrigger?'overview':pin.dataset.biteTrigger;paintBite();
 }));
 biteButton.addEventListener('click',()=>{
- const b=bites[biteKey],rows=(b.items??[]).map(id=>products.find(p=>p.id===id)).filter(p=>!p.hidden);
- if(!rows.length){
-  setCategory('boards');document.querySelector('#menu').scrollIntoView();
-  filters.querySelector('[data-filter="boards"]').focus({preventScroll:true});return;
- }
- if(rows.some(p=>!isReady(p))){
-  document.querySelector('#menu').scrollIntoView();
-  dates.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});return;
- }
- window.open(orderUrl(rows[0]),'_blank','noopener');
+ const b=bites[biteKey],ids=(b.items??[]).filter(id=>!byId(id).hidden);
+ if(!ids.length){setCategory('boards');$('#menu').scrollIntoView();filters.querySelector('[data-filter="boards"]').focus({preventScroll:true});return}
+ const msgs=ids.map(id=>add(id,0,{quiet:true}));
+ const moved=msgs.find(m=>m.includes('moved'));
+ biteFeedback.textContent=(ids.length>1?'Added a 4-pack of knots and house mustard.':'Added the charcuterie board.')+(moved?` Pickup moved to ${fmtDay(chosen)} for the extra notice.`:'');
+ tastingList.hidden=false;
 });
-document.addEventListener('click',async e=>{
- const b=e.target.closest('button');
- if(!b)return;
- if(b.hasAttribute('data-open-demo')){renderDemo();demo.showModal();return}
- if(b.hasAttribute('data-open-policy')){policy.showModal();return}
- if(b.hasAttribute('data-close')){b.closest('dialog').close();return}
- if(b.hasAttribute('data-date')){chosen=+b.dataset.date;write('nordic-knot-date-v1',+saturdays[chosen]);renderDates();renderProducts();paintBite(false);dates.querySelector(`[data-date="${chosen}"]`).focus({preventScroll:true});return}
- if(b.hasAttribute('data-filter')){setCategory(b.dataset.filter);filters.querySelector(`[data-filter="${category}"]`).focus({preventScroll:true});return}
- if(b.hasAttribute('data-demo-day')){demoDay=+b.dataset.demoDay;renderDemo();demo.querySelector(`[data-demo-day="${demoDay}"]`).focus({preventScroll:true})}
-});
-const intro=document.querySelector('#intro-dialog');
-for(const d of [demo,policy,intro])d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});
+
+// ---------- bake sheet demo ----------
 let demoDay=0;
 const demoOrders=[
  [{id:'018',title:'Café assortment',knots:32,boards:0,state:'New'},{id:'021',title:'Weekend pickup',knots:12,boards:0,state:'In the oven'},{id:'023',title:'Family gathering',knots:8,boards:1,state:'Packed'}],
@@ -199,16 +299,77 @@ const demoOrders=[
  [{id:'044',title:'Market partner',knots:56,boards:0,state:'New'}]
 ];
 const states=['New','In the oven','Packed','Handed off'];
+const previewStates=read('nordic-knot-preview-states',{})||{};
+function previewOrdersFor(day){
+ return (read('nordic-knot-preview-orders',[])||[]).filter(o=>o.day===day).map(o=>{
+  let knots=0,boards=0;
+  for(const l of o.lines){const p=byId(l.id),s=p?.sizes[l.sizeIndex];if(!p||!s)continue;if(p.cat==='knots')knots+=s.count*l.qty;else if(p.cat!=='dips')boards+=l.qty}
+  return {id:o.ref,title:`${o.first}’s order`,knots,boards,state:previewStates[o.ref]||'New',preview:true};
+ });
+}
+const demoRows=()=>{const d=pickupDays(now(),3)[demoDay];return [...(demoOrders[demoDay]||[]),...previewOrdersFor(d)]};
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 function renderDemo(){
- const r=demoOrders[demoDay];
- document.querySelector('#demo-body').innerHTML=`<div class="demo-controls">${demoOrders.map((_,i)=>`<button data-demo-day="${i}" aria-pressed="${demoDay===i}">${short(saturdays[i])}</button>`).join('')}</div><div class="demo-metrics"><div><b>${r.reduce((a,o)=>a+o.knots,0)}</b><span>Knots to shape</span></div><div><b>${r.reduce((a,o)=>a+o.boards,0)}</b><span>Boards to pack</span></div><div><b id="demo-open">${r.filter(o=>o.state!=='Handed off').length}</b><span>Open pickups</span></div></div><h3>Sample pickup queue</h3><ul class="demo-orders">${r.map(o=>`<li><div><strong>${o.title}</strong><p class="mono">#${o.id} · ${o.knots} knots${o.boards?' · '+o.boards+(o.boards===1?' board':' boards'):''}</p></div><select data-demo-order="${o.id}" aria-label="Status for ${o.title}">${states.map(s=>`<option${o.state===s?' selected':''}>${s}</option>`).join('')}</select></li>`).join('')}</ul>`;
+ const r=demoRows(),days=pickupDays(now(),3);
+ $('#demo-body').innerHTML=`<div class="demo-controls">${days.map((d,i)=>`<button data-demo-day="${i}" aria-pressed="${demoDay===i}">${fmtDay(d,{month:'short',day:'numeric'})}</button>`).join('')}</div><div class="demo-metrics"><div><b>${r.reduce((a,o)=>a+o.knots,0)}</b><span>Knots to shape</span></div><div><b>${r.reduce((a,o)=>a+o.boards,0)}</b><span>Boards to pack</span></div><div><b id="demo-open">${r.filter(o=>o.state!=='Handed off').length}</b><span>Open pickups</span></div></div><h3>Sample pickup queue</h3><ul class="demo-orders">${r.map(o=>`<li${o.preview?' class="from-site"':''}><div><strong>${esc(o.title)}${o.preview?' <span class="sample-tag">from the website</span>':''}</strong><p class="mono">#${esc(o.id)} · ${plural(o.knots,'knot')}${o.boards?' · '+plural(o.boards,'board'):''}</p></div><select data-demo-order="${esc(o.id)}" aria-label="Status for ${esc(o.title)}">${states.map(s=>`<option${o.state===s?' selected':''}>${s}</option>`).join('')}</select></li>`).join('')}</ul>`;
 }
 demo.addEventListener('change',e=>{
  const s=e.target.closest('select[data-demo-order]');
  if(!s||!states.includes(s.value))return;
- const r=demoOrders[demoDay];r.find(o=>o.id===s.dataset.demoOrder).state=s.value;
- document.querySelector('#demo-open').textContent=r.filter(o=>o.state!=='Handed off').length;
+ const fixed=(demoOrders[demoDay]||[]).find(o=>o.id===s.dataset.demoOrder);
+ if(fixed)fixed.state=s.value;else{previewStates[s.dataset.demoOrder]=s.value;write('nordic-knot-preview-states',previewStates)}
+ $('#demo-open').textContent=demoRows().filter(o=>o.state!=='Handed off').length;
 });
-render();
-fetch('/api/menu').then(r=>r.ok?r.json():null).then(d=>{if(applyLiveMenu(d)){liveMenu=true;renderDates();renderProducts()}}).catch(()=>{});
+
+// ---------- events ----------
+document.addEventListener('change',e=>{
+ const sel=e.target.closest('select[data-size-for]');
+ if(sel){sizeChoice[sel.dataset.sizeFor]=+sel.value;renderProducts();items.querySelector(`select[data-size-for="${sel.dataset.sizeFor}"]`)?.focus({preventScroll:true})}
+});
+document.addEventListener('submit',e=>{
+ if(e.target.id!=='details-form')return;
+ e.preventDefault();
+ const f=new FormData(e.target),d=Object.fromEntries([...f].map(([k,v])=>[k,String(v).trim()]));
+ const err=$('#form-error');
+ if(!d.name){err.textContent='Please add your name.';e.target.name.focus();return}
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)){err.textContent='Please add a valid email.';e.target.email.focus();return}
+ details=d;step='review';renderOrder();
+});
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');
+ if(!b)return;
+ if(b.hasAttribute('data-open-order')){openOrder('cart');return}
+ if(b.hasAttribute('data-open-demo')){if(orderDialog.open)orderDialog.close();demoDay=Math.max(0,pickupDays(now(),3).indexOf(lastOrder?.day));renderDemo();demo.showModal();return}
+ if(b.hasAttribute('data-open-policy')){policy.showModal();return}
+ if(b.hasAttribute('data-close')){b.closest('dialog').close();return}
+ if(b.hasAttribute('data-date')){chosen=+b.dataset.date;save();renderAll();dates.querySelector(`[data-date="${chosen}"]`)?.focus({preventScroll:true});return}
+ if(b.hasAttribute('data-filter')){setCategory(b.dataset.filter);filters.querySelector(`[data-filter="${category}"]`).focus({preventScroll:true});return}
+ if(b.hasAttribute('data-add')){add(b.dataset.add);items.querySelector(`[data-add="${b.dataset.add}"]`)?.focus({preventScroll:true});return}
+ if(b.hasAttribute('data-qty')){change(b.dataset.qty,+b.dataset.delta);orderBody.querySelector(`[data-qty="${b.dataset.qty}"][data-delta="${b.dataset.delta}"]`)?.focus();return}
+ if(b.hasAttribute('data-step')){step=b.dataset.step;renderOrder();orderBody.querySelector('input,button')?.focus();return}
+ if(b.hasAttribute('data-change-date')){orderDialog.close();$('#menu').scrollIntoView();dates.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});return}
+ if(b.hasAttribute('data-place')){placeOrder(b);return}
+ if(b.hasAttribute('data-new-order')){step='cart';lastOrder=null;orderDialog.close();$('#menu').scrollIntoView();return}
+ if(b.hasAttribute('data-demo-day')){demoDay=+b.dataset.demoDay;renderDemo();demo.querySelector(`[data-demo-day="${demoDay}"]`).focus({preventScroll:true})}
+});
+for(const d of [orderDialog,demo,policy,intro])d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});
+orderDialog.addEventListener('close',()=>{if(step==='done'){step='cart';lastOrder=null}});
+
+// ---------- live menu from Square (hides items that aren't for sale) ----------
+const squish=t=>String(t).toLowerCase().replace(/[^a-z0-9]/g,'');
+function applyLiveMenu(data){
+ if(!Array.isArray(data?.items)||!data.items.length)return false;
+ const names=new Set(data.items.map(i=>squish(i.name)));
+ for(const p of products)p.hidden=!names.has(squish(p.squareName));
+ let dropped=0;for(const l of lines())if(l.p.hidden){delete cart[l.key];dropped++}
+ if(dropped){save();flash('Some items in your order are no longer on the menu and were removed.')}
+ return true;
+}
+
+// ---------- start ----------
+settleDate();save();
+renderAll();paintBite();
+// Keep the countdown honest; move the date if a cutoff passes while the page is open.
+setInterval(()=>{const moved=settleDate();if(moved){renderAll();flash(`The cutoff passed. ${moved}`)}else renderCountdown()},30000);
+fetch('/api/menu').then(r=>r.ok?r.json():null).then(d=>{if(applyLiveMenu(d)){liveMenu=true;settleDate();renderAll()}}).catch(()=>{});
 try{if(!sessionStorage.getItem('nordic-knot-intro-seen')){intro.showModal();sessionStorage.setItem('nordic-knot-intro-seen','1')}}catch{intro.showModal()}

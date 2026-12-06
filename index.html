@@ -13,6 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="salt-counter.css">
+<script src="catalog.js" defer></script>
 <script src="site.js" defer></script>
 </head>
 <body>
@@ -21,7 +22,7 @@
  <nav class="nav shell" aria-label="Main navigation">
   <a href="#top" class="wordmark" aria-label="Nordic-Knot home"><img src="assets/knot.svg" alt="" width="34" height="31"><span>Nordic-Knot</span></a>
   <div class="navlinks"><a href="#menu">The menu</a><a href="#craft">Our method</a><a href="#gathering">For gatherings</a></div>
-  <a class="ticket-toggle" href="https://www.nordic-knot.com/s/order" target="_blank" rel="noopener">Order online</a>
+  <button class="ticket-toggle" data-open-order aria-label="Open your order">Your order <span data-count>0</span></button>
  </nav>
  <section class="salt-stage" aria-labelledby="hero-title">
   <div class="salt-plate" data-plate="salt">
@@ -48,7 +49,7 @@
  <section class="catalog shell" id="menu" aria-labelledby="menu-title">
   <div class="catalog-heading">
    <div><p class="mono kicker">PREORDER FOR PICKUP</p><h2 id="menu-title">At the counter.</h2></div>
-   <p>Pick a Saturday to see what can be ready, then order in Nordic-Knot’s Square store. Give the bakery a week for a grazing board.</p>
+   <p>Add what you’d like and the pickup date sorts itself out. Most bakes need three days. Boards need a week.</p>
   </div>
   <div class="shop">
    <aside class="pickup" aria-labelledby="pickup-title">
@@ -56,8 +57,9 @@
     <h3 id="pickup-title">Choose a Saturday</h3>
     <div id="dates" class="dates" aria-label="Pickup dates" role="group"></div>
     <p id="date-note" class="date-note" aria-live="polite"></p>
-    <p class="pickup-copy">Pick up from the Nordic-Knot cabinet at Old Town Coffee, 315 Spring St, Herndon. Choose your date in the Square cart. Final prices and availability are confirmed there.</p>
-    <a class="inline-action" href="https://www.nordic-knot.com/s/order" target="_blank" rel="noopener">Go to the Square store</a>
+    <p id="countdown" class="countdown"></p>
+    <p class="pickup-copy">Pick up from the Nordic-Knot cabinet at Old Town Coffee, 315 Spring St, Herndon.</p>
+    <button class="inline-action" data-open-order>Review your order <span data-count>0</span></button>
    </aside>
    <div class="menu-list">
     <div class="category-filter" id="filters" role="group" aria-label="Filter the menu"></div>
@@ -97,6 +99,7 @@
    </div>
    <button class="button primary" id="bite-action" type="button">Browse braids and boards</button>
    <p id="bite-feedback" class="bite-feedback" role="status"></p>
+   <button class="tasting-list-link" type="button" data-open-order hidden>View your order</button>
   </div>
  </section>
  <section class="trade" id="wholesale">
@@ -106,7 +109,7 @@
   <div><p class="mono kicker">PICKUP &amp; GOOD TO KNOW</p><h2>Before you go.</h2></div>
   <div>
    <details open><summary>Where do I pick up?</summary><p>Orders wait in the Nordic-Knot pickup cabinet at Old Town Coffee, 315 Spring St, Herndon, VA, on your scheduled pickup day. Nordic-Knot does not have its own walk-in storefront, so check your Square order confirmation for the date before heading out.</p></details>
-   <details><summary>How far ahead should I order?</summary><p>Nordic-Knot's store lists three days for most online orders and at least a week for boards and specialty platters. Contact the bakery for short-notice requests.</p></details>
+   <details><summary>How far ahead should I order?</summary><p>Most bakes need three days and boards need a week. The menu shows the order-by date for each item, and your pickup date moves later on its own if something needs more notice. For short-notice requests, email the bakery.</p></details>
    <details><summary>How do I reheat a pretzel?</summary><p>Unsalted knots are a good option for keeping a stash. See the bakery's <a href="https://www.nordic-knot.com/reheat-instructions">reheating instructions</a>.</p></details>
    <details><summary>What if I need to reschedule?</summary><p>The live shop says orders cannot be refunded or canceled. For rescheduling options, contact <a href="mailto:info@nordic-knot.com">info@nordic-knot.com</a>.</p></details>
   </div>
@@ -115,6 +118,10 @@
 <footer class="oven footer">
  <div class="shell footer-main"><div><a class="wordmark" href="#top"><img src="assets/knot.svg" alt="" width="34" height="31"><span>Nordic-Knot</span></a><p>Hand-shaped in Northern Virginia.</p></div><div><a href="https://www.nordic-knot.com/s/order">Live online store</a><a href="mailto:info@nordic-knot.com">Email the bakery</a><a href="https://www.instagram.com/nordic.knot/">Instagram</a></div><div><button data-open-demo>Bake sheet demo</button><button data-open-policy>Preview privacy and terms</button><span class="mono">PRIVATE CONCEPT BY STUDIO 1801</span><span class="image-credit">Salted stack photography: <a href="https://www.east27creative.com/post/client-spotlight-with-a-twist-an-interview-with-nordic-knot">Jennifer Heffner / East 27 Creative</a>.</span></div></div>
 </footer>
+<dialog class="cart-dialog" id="order-dialog" aria-labelledby="order-title">
+ <div class="dialog-head"><div><p class="mono kicker">PREORDER FOR PICKUP</p><h2 id="order-title" tabindex="-1">Your order.</h2></div><button class="close" data-close aria-label="Close your order">Close</button></div>
+ <div id="order-body" class="dialog-body"></div>
+</dialog>
 <dialog class="intro-dialog" id="intro-dialog" aria-labelledby="intro-title">
  <button class="intro-close" data-close aria-label="Close ordering instructions">&times;</button>
  <h2 id="intro-title">Ordering &amp; Pick Up Instructions</h2>
@@ -122,10 +129,10 @@
 </dialog>
 <dialog class="wide-dialog" id="demo-dialog" aria-labelledby="demo-title">
  <div class="dialog-head"><div><p class="mono kicker">STUDIO 1801 / SAMPLE DATA ONLY</p><h2 id="demo-title">The bake sheet.</h2></div><button class="close" data-close aria-label="Close bake sheet">Close</button></div>
- <div class="dialog-body"><p>A sample of what the team could bake, pack and hand off each Saturday. This is a separate workflow concept, with no live Square orders or customer data.</p><div id="demo-body"></div></div>
+ <div class="dialog-body"><p>A sample of what the team could bake, pack and hand off each Saturday. Orders placed on this preview site show up here too, marked “from the website.” Nothing here is a live Square order.</p><div id="demo-body"></div></div>
 </dialog>
 <dialog id="policy-dialog" aria-labelledby="policy-title">
- <div class="dialog-head"><h2 id="policy-title">Website preview</h2><button class="close" data-close aria-label="Close privacy and terms">Close</button></div><div class="dialog-body"><h3>Privacy</h3><p>This preview does not collect your name, email, phone or payment details. Your chosen pickup Saturday is remembered in this browser only. Square and any email you choose to send are separate services.</p><h3>Ordering terms</h3><p>The bakery's live Square shop is the source for final prices, allergens, availability, pickup details and terms. No orders or payments are accepted in this preview.</p><p><a href="https://www.nordic-knot.com/s/order">Read the live store's ordering information</a></p></div>
+ <div class="dialog-head"><h2 id="policy-title">Website preview</h2><button class="close" data-close aria-label="Close privacy and terms">Close</button></div><div class="dialog-body"><h3>Privacy</h3><p>This preview does not send or store your name, email, phone or payment details. Your order and pickup date are kept in this browser only. Square and any email you choose to send are separate services.</p><h3>Ordering terms</h3><p>The bakery's live Square shop is the source for final prices, allergens, availability, pickup details and terms. Placing an order here shows a preview. No orders or payments are accepted yet.</p><p><a href="https://www.nordic-knot.com/s/order">Read the live store's ordering information</a></p></div>
 </dialog>
 <div class="toast mono" id="toast" role="status"></div>
 </body>
