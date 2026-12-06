@@ -17,16 +17,18 @@
 <link rel="stylesheet" href="motion.css">
 <link rel="stylesheet" href="board.css">
 <link rel="stylesheet" href="events.css">
+<link rel="stylesheet" href="trail.css">
 <script src="catalog.js" defer></script>
 <script src="site.js" defer></script>
 <script src="events.js" defer></script>
+<script src="trail.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="oven" id="top">
  <nav class="nav shell" aria-label="Main navigation">
   <a href="#top" class="wordmark" aria-label="Nordic-Knot home"><img src="assets/knot.svg" alt="" width="38" height="28"><span>Nordic-Knot</span></a>
-  <div class="navlinks"><a href="#menu">The menu</a><a href="#craft">Our method</a><a href="#events">Events &amp; gifts</a></div>
+  <div class="navlinks"><a href="#menu">The menu</a><a href="#find-us">Find us</a><a href="#events">Events &amp; gifts</a></div>
   <button class="ticket-toggle" data-open-order aria-label="Open your order">Your order <span data-count>0</span></button>
  </nav>
  <section class="salt-stage" aria-labelledby="hero-title">
@@ -102,7 +104,7 @@
  </section>
  <section class="method" id="craft">
   <div class="shell method-inner">
-   <div class="method-intro"><figure class="method-photo" data-reveal><img src="assets/variety-basket-1200.webp" alt="A row of salted, Everything, cheese-topped and cinnamon sugar Nordic-Knot pretzels in a long wicker basket" loading="lazy" width="1200" height="900"></figure><p class="mono kicker" data-reveal style="--d:1">FROM GRAIN TO GLAZE</p><h2 data-reveal="head" style="--d:2">Slow dough.<br> Hot oven.</h2></div>
+   <div class="method-intro"><figure class="method-photo" data-reveal><img src="assets/variety-basket-1200.webp" alt="A row of salted, Everything, cheese-topped and cinnamon sugar Nordic-Knot pretzels in a long wicker basket" loading="lazy" width="1200" height="900"></figure><p class="mono kicker" data-reveal style="--d:1">FROM GRAIN TO GLAZE</p><h2 data-reveal="head" style="--d:2">Slow dough.<br> Hot oven.</h2><p class="method-roots" data-reveal style="--d:3">Started by an engineer in a Reston home kitchen, and still weighed, timed and tested like it.</p></div>
    <ol class="method-list">
     <li data-reveal style="--d:0"><span class="mono">01&ensp;MILL</span><div><h3>Start with the grain.</h3><p>Organic ingredients and hand-milled grains are the starting point for every batch.</p></div></li>
     <li data-reveal style="--d:1"><span class="mono">02&ensp;REST</span><div><h3>Give the dough time.</h3><p>A slow, cold ferment develops flavor before the dough is shaped by hand.</p></div></li>
@@ -140,6 +142,20 @@
     </div>
     <p id="bite-feedback" class="bite-feedback" role="status"></p>
    </div>
+  </div>
+ </section>
+ <section class="trail" id="find-us" aria-labelledby="trail-title">
+  <div class="trail-inner">
+   <div class="trail-head">
+    <div>
+     <p class="mono kicker" data-reveal>THE TWISTED TRAIL</p>
+     <h2 id="trail-title" data-reveal="head" style="--d:1">Want one today?</h2>
+    </div>
+    <p class="trail-lede" data-reveal style="--d:2">You don’t always have to wait for a bake day. These breweries, wineries, cafés and markets carry Nordic-Knot. What’s on hand changes, so it’s worth checking with them before you go.</p>
+   </div>
+   <div class="trail-filter" role="group" aria-label="Filter places" id="trail-filter"></div>
+   <ul class="trail-list" id="trail-list"></ul>
+   <p class="trail-note mono">List from nordic-knot.com/findus. Pre-orders are picked up from the cabinet at Old Town Coffee, 315 Spring St, Herndon.</p>
   </div>
  </section>
  <section class="trade" id="wholesale">
