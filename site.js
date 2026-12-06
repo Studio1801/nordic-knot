@@ -128,7 +128,7 @@ function renderProducts({enter=false}={}){
   const ready=canMake(p,chosen,now()),first=earliestFor([p],now());
   const sel=sizeChoice[p.id]??0,size=p.sizes[sel];
   const inOrder=lines().filter(l=>l.id===p.id).reduce((a,l)=>a+l.qty,0);
-  const img=p.img?`<img class="product-image" src="assets/${p.img}.webp" loading="lazy" alt="" width="240" height="104">`:`<div class="no-image" aria-hidden="true"><img src="assets/knot.svg" alt="" width="40" height="30"></div>`;
+  const img=p.img?`<img class="product-image" src="assets/${p.img}.webp" loading="lazy" decoding="async" alt="" width="240" height="104">`:`<div class="no-image" aria-hidden="true"><img src="assets/knot.svg" alt="" width="40" height="30"></div>`;
   const sizes=p.sizes.length>1?`<label class="size-pick"><span class="sr-only">Size for ${esc(p.name)}</span><select data-size-for="${p.id}">${p.sizes.map((s,i)=>`<option value="${i}"${i===sel?' selected':''}>${esc(s.label)} · ${fmtMoney(s.cents)}</option>`).join('')}</select></label>${p.sizesConfirmed?'':`<span class="product-meta">Sizes copied from the Traditional knot ${sample}</span>`}`:'';
   const when=ready?`<span class="product-meta ready">Ready ${fmtDay(chosen)} · order by ${cutoffDay(cutoff(chosen,p.lead))}</span>`:`<span class="product-meta later">Needs ${p.lead} days’ notice · earliest ${fmtDay(first)}</span>`;
   return `<article class="product ${p.img?'has-photo':'text-product'}" style="--i:${listed.indexOf(p)}">${img}<div class="product-copy"><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>${sizes}${when}</div><div class="product-actions"><small>${p.sizes.length>1?fmtMoney(size.cents):priceLabel(p)}</small><button class="add" data-add="${p.id}" aria-label="Add ${esc(p.name)}${p.sizes.length>1?', '+esc(size.label):''} to your order">Add</button>${inOrder?`<span class="in-order">${inOrder} in order</span>`:''}</div></article>`;
@@ -260,8 +260,8 @@ async function placeOrder(btn){
 // ---------- hero counter ----------
 const counterScenes={
  salt:{image:'salt-fall',alt:'Coarse salt falling over a stack of glossy Nordic-Knot pretzels',w:980,h:1470,words:['Malt.','Salt.','Gone.'],note:'A glossy crust, coarse salt and that first soft pull. Hand-shaped in Northern Virginia.',caption:'THE TRADITIONAL KNOT',ask:'Shop the knots',filter:'knots',announce:'The Salted, traditional Nordic-Knot pretzels'},
- variety:{image:'variety-heap',alt:'A tray piled high with salted, Everything and cheese-topped Nordic-Knot pretzels',w:2400,h:1800,words:['Salted.','Seeded.','Cheesy.'],note:'Salted, Everything and Cheese-topped knots, piled high. Baker’s choice, every time.',caption:'THE VARIETY PACK',ask:'Shop the variety pack',filter:'knots',announce:'The Mixed, the Nordic-Knot variety pack'},
- table:{image:'charcuterie',alt:'A seeded pretzel braid surrounded by cured meats, fruit, cheese and dips',w:1200,h:1200,words:['Tear.','Dip.','Pass.'],note:'A handmade pretzel braid and a board full of good things to eat with it.',caption:'THE CHARCUTERIE PRETZEL BRAID',ask:'Shop braids and boards',filter:'boards',announce:'The Loaded, braids and grazing boards'}
+ variety:{image:'variety-heap',alt:'A tray piled high with salted, Everything and cheese-topped Nordic-Knot pretzels',w:1800,h:1350,words:['Salted.','Seeded.','Cheesy.'],note:'Salted, Everything and Cheese-topped knots, piled high. Baker’s choice, every time.',caption:'THE VARIETY PACK',ask:'Shop the variety pack',filter:'knots',announce:'The Mixed, the Nordic-Knot variety pack'},
+ table:{image:'charcuterie',alt:'A seeded pretzel braid surrounded by cured meats, fruit, cheese and dips',w:1400,h:1399,words:['Tear.','Dip.','Pass.'],note:'A handmade pretzel braid and a board full of good things to eat with it.',caption:'THE CHARCUTERIE PRETZEL BRAID',ask:'Shop braids and boards',filter:'boards',announce:'The Loaded, braids and grazing boards'}
 };
 let sceneKey='salt';let sceneToken=0;
 const counterImage=document.querySelector('#hero-food');
