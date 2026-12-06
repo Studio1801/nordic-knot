@@ -170,6 +170,7 @@ function pickupCard(){
   <p>${esc(RULES.location.spot)}, ${esc(RULES.location.name)}<br>${esc(RULES.location.address)}</p>
   <p class="pickup-hours">There’s no walk-in counter. Your order waits for you in the cabinet.</p>
   <p class="pickup-hours">Cabinet hours: to be confirmed ${sample}</p>
+  <p class="pickup-hours">The cabinet isn’t heated or chilled, so plan to collect on your pickup day. ${sample}</p>
   <p class="pickup-cutoff" data-countdown></p>
   ${step==='cart'?'<button class="text-button" data-change-date>Change date</button>':''}
  </section>`;

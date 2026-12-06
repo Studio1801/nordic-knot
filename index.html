@@ -17,16 +17,18 @@
 <link rel="stylesheet" href="motion.css">
 <link rel="stylesheet" href="reel.css">
 <link rel="stylesheet" href="board.css">
+<link rel="stylesheet" href="events.css">
 <script src="catalog.js" defer></script>
 <script src="site.js" defer></script>
 <script src="reel.js" defer></script>
+<script src="events.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="oven" id="top">
  <nav class="nav shell" aria-label="Main navigation">
   <a href="#top" class="wordmark" aria-label="Nordic-Knot home"><img src="assets/knot.svg" alt="" width="38" height="28"><span>Nordic-Knot</span></a>
-  <div class="navlinks"><a href="#menu">The menu</a><a href="#craft">Our method</a><a href="#gathering">For gatherings</a></div>
+  <div class="navlinks"><a href="#menu">The menu</a><a href="#craft">Our method</a><a href="#events">Events &amp; gifts</a></div>
   <button class="ticket-toggle" data-open-order aria-label="Open your order">Your order <span data-count>0</span></button>
  </nav>
  <section class="salt-stage" aria-labelledby="hero-title">
@@ -71,6 +73,32 @@
     <p class="menu-count mono" id="menu-count"></p>
     <div id="products" class="products"></div>
     <noscript><p>For current items, prices and pickup dates, <a href="https://www.nordic-knot.com/s/order">shop directly with Nordic-Knot</a>.</p></noscript>
+   </div>
+  </div>
+ </section>
+ <section class="events" id="events" aria-labelledby="events-title">
+  <div class="events-inner">
+   <div class="events-head">
+    <div>
+     <p class="mono kicker" data-reveal>EVENTS &amp; GIFTING</p>
+     <h2 id="events-title" data-reveal="head" style="--d:1">Feed the<br> whole room.</h2>
+     <p class="events-lede" data-reveal style="--d:2">Party boxes, platters and gift boxes, baked for your date. Tell us how many you’re feeding and we’ll size it for you.</p>
+    </div>
+    <div class="headcount" data-reveal style="--d:2" role="group" aria-labelledby="hc-label">
+     <p class="mono" id="hc-label">HOW MANY ARE YOU FEEDING?</p>
+     <div class="hc-row">
+      <button class="hc-step" data-hc="-5" aria-label="Five fewer guests">−</button>
+      <output class="hc-num" id="hc-num" aria-live="polite">20</output>
+      <button class="hc-step" data-hc="5" aria-label="Five more guests">+</button>
+     </div>
+     <input type="range" id="hc-range" min="5" max="80" step="5" value="20" aria-label="Number of guests">
+     <div class="hc-chips" role="group" aria-label="Quick picks"><button data-hc-set="10">10</button><button data-hc-set="20">20</button><button data-hc-set="40">40</button><button data-hc-set="60">60+</button></div>
+    </div>
+   </div>
+   <div class="event-grid" id="event-grid"></div>
+   <div class="event-custom" data-reveal>
+    <div><p class="mono kicker">BIGGER THAN A BOX?</p><h3>Planning for 60 or more, or something custom?</h3><p>Weddings, office catering, brewery events. Tell the bakery your date, headcount and budget, and they’ll put together a plan.</p></div>
+    <button class="button primary" data-inquiry>Plan it with the bakery</button>
    </div>
   </div>
  </section>
@@ -152,6 +180,23 @@
 <footer class="oven footer">
  <div class="shell footer-main"><div><a class="wordmark" href="#top"><img src="assets/knot.svg" alt="" width="38" height="28"><span>Nordic-Knot</span></a><p>Hand-shaped in Northern Virginia.</p></div><div><a href="https://www.nordic-knot.com/s/order">Live online store</a><a href="mailto:info@nordic-knot.com">Email the bakery</a><a href="https://www.instagram.com/nordic.knot/">Instagram</a></div><div><button data-open-demo>Bake sheet demo</button><button data-open-policy>Preview privacy and terms</button><span class="mono">PRIVATE CONCEPT BY STUDIO 1801</span><span class="image-credit">Salted stack photography: <a href="https://www.east27creative.com/post/client-spotlight-with-a-twist-an-interview-with-nordic-knot">Jennifer Heffner / East 27 Creative</a>.</span></div></div>
 </footer>
+<dialog class="builder-dialog" id="builder-dialog" aria-labelledby="builder-title">
+ <button class="close builder-close" data-close aria-label="Close">Close</button>
+ <div id="builder-body"></div>
+</dialog>
+<dialog class="inquiry-dialog" id="inquiry-dialog" aria-labelledby="inquiry-title">
+ <div class="dialog-head"><div><p class="mono kicker">EVENTS &amp; CATERING</p><h2 id="inquiry-title">Let’s plan it.</h2></div><button class="close" data-close aria-label="Close">Close</button></div>
+ <form class="dialog-body details-form" id="inquiry-form" novalidate>
+  <p>This opens an email to the bakery with your details filled in. Nothing is sent until you press send.</p>
+  <label>Your name<input name="name" autocomplete="name" required></label>
+  <label>Event date<input name="date" type="date" required></label>
+  <label>About how many guests?<input name="guests" type="number" min="1" inputmode="numeric" required></label>
+  <label><span>Budget <span class="optional">optional</span></span><input name="budget" placeholder="e.g. $400–$600"></label>
+  <label><span>What’s the occasion? <span class="optional">optional</span></span><textarea name="note" rows="3" placeholder="Office holiday party, brewery release, wedding welcome table…"></textarea></label>
+  <p class="form-error" id="inquiry-error" role="alert"></p>
+  <div class="order-actions"><button class="button primary" type="submit">Write the email</button></div>
+ </form>
+</dialog>
 <dialog class="film-dialog" id="film-dialog" aria-label="Video">
  <button class="close film-close" data-close aria-label="Close video">Close</button>
  <video id="film" controls playsinline preload="none"></video>
