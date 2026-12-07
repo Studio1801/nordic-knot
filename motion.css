@@ -239,7 +239,7 @@ body.bar-on .toast{bottom:calc(60px + 2rem)}
 @supports(animation-timeline:view()){
  .motion-ready .products:not(.entering)>.product{animation:rise-in linear both;animation-timeline:view();animation-range:entry 0% entry 40%}
 }
-.pickup .countdown-left{display:inline-block;animation:soft-pulse 2.6s ease-in-out infinite}
+.pickup .countdown-left{animation:soft-pulse 2.6s ease-in-out infinite}
 @keyframes soft-pulse{50%{opacity:.55}}
 @media(prefers-reduced-motion:reduce){
  .product h3,.product-actions small{transition:none}
