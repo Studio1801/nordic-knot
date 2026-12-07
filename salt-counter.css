@@ -233,3 +233,8 @@ a:focus-visible,button:focus-visible{outline:3px solid #768fff;outline-offset:3p
 @media(max-width:900px){.trade-tiles{grid-template-columns:1fr}.trade-inner{grid-template-columns:1fr}.trade-photo{max-width:420px}}
 @media(max-width:650px){.trade-stamp{right:.5rem}.trade-photo img{box-shadow:6px 6px 0 var(--blue)}}
 @media(prefers-reduced-motion:reduce){.trade-photo img,.trade-tiles li{transition:none}.trade-photo:hover img,.trade-tiles li:hover{transform:none}}
+
+/* dark panels, like nordic-knot.com: near-black navy with blue accents */
+:root{--panel:#0a1424}
+.nav,.counter,.table-spread{background:var(--panel)}
+.gb-copy .kicker{color:#f6c95c}
