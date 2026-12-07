@@ -226,3 +226,22 @@ body.bar-on .toast{bottom:calc(60px + 2rem)}
  .products.entering>.product,.step-in-forward>*,.step-in-back>*,.demo-orders li{animation:none}
  .button.primary:hover{transform:none}
 }
+
+/* menu: a little more life, kept quiet */
+@media(hover:hover){
+ .product h3{background:linear-gradient(var(--blue),var(--blue)) 0 100%/0% 2px no-repeat;transition:background-size .5s var(--ease-out);width:fit-content}
+ .product:hover h3{background-size:100% 2px}
+ .product-actions small{transition:transform .4s var(--ease-out),color .3s}
+ .product:hover .product-actions small{transform:translateY(-2px);color:var(--blue)}
+ .date:not([disabled]):not([aria-pressed="true"]):hover{transform:translateY(-3px)}
+}
+/* cards ease up as they scroll into view (browsers without it just show them) */
+@supports(animation-timeline:view()){
+ .motion-ready .products:not(.entering)>.product{animation:rise-in linear both;animation-timeline:view();animation-range:entry 0% entry 40%}
+}
+.pickup .countdown-left{display:inline-block;animation:soft-pulse 2.6s ease-in-out infinite}
+@keyframes soft-pulse{50%{opacity:.55}}
+@media(prefers-reduced-motion:reduce){
+ .product h3,.product-actions small{transition:none}
+ .motion-ready .products:not(.entering)>.product,.pickup .countdown-left{animation:none}
+}
