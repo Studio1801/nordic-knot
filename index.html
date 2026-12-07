@@ -122,35 +122,30 @@
    </ol>
   </div>
  </section>
- <section class="table-spread tasting" id="gathering" aria-labelledby="table-title">
-  <figure class="table-image tasting-image" data-bite="overview">
+ <section class="table-spread tasting gb" id="gathering" aria-labelledby="table-title">
+  <figure class="table-image tasting-image gb-photo" data-mode="ready">
    <div class="board-zoom">
-    <img src="assets/table-feast.webp" alt="Nordic-Knot grazing board with salted pretzel braid, mustard, olives, grapes, cured meats and cheeses" loading="lazy" width="1450" height="1088">
-    <div class="tasting-points" role="group" aria-label="Parts of the grazing board">
-     <button class="taste-pin" type="button" data-bite-trigger="braid" aria-pressed="false" aria-controls="bite-detail"><span class="pin-dot" aria-hidden="true">1</span><span class="pin-word">The braid</span></button>
-     <button class="taste-pin" type="button" data-bite-trigger="dip" aria-pressed="false" aria-controls="bite-detail"><span class="pin-dot" aria-hidden="true">2</span><span class="pin-word">The dip</span></button>
-     <button class="taste-pin" type="button" data-bite-trigger="spread" aria-pressed="false" aria-controls="bite-detail"><span class="pin-dot" aria-hidden="true">3</span><span class="pin-word">The spread</span></button>
-    </div>
+    <img src="assets/table-feast.webp" alt="Nordic-Knot grazing board with a salted pretzel braid, mustard, olives, grapes, cured meats and cheeses" loading="lazy" decoding="async" width="1450" height="1088">
+    <div class="gb-pins" id="gb-pins" role="group" aria-label="What's on the board"></div>
    </div>
-   <figcaption class="tasting-photo-caption">The Nordic-Knot grazing board</figcaption>
+   <p class="gb-hint" id="gb-hint" aria-hidden="true"><span></span>Tap a number to see what's on the board</p>
+   <div class="gb-card" id="gb-card" aria-live="polite" hidden></div>
   </figure>
-  <div class="table-copy tasting-copy">
-   <p class="mono kicker" data-reveal>BUILD YOUR BOARD</p>
+  <div class="table-copy tasting-copy gb-copy">
+   <p class="mono kicker" data-reveal>THE GRAZING BOARD</p>
    <h2 id="table-title" data-reveal="head" style="--d:1">Pull up<br> a chair.</h2>
-   <ol class="board-parts" data-reveal style="--d:2">
-    <li><button class="board-part" type="button" data-bite-trigger="braid" aria-pressed="false" aria-controls="bite-detail"><span class="bp-num">01</span><span class="bp-name"><b>The braid</b><small data-bp-item="braid"></small></span><span class="bp-price" data-bp-price="braid"></span></button></li>
-    <li><button class="board-part" type="button" data-bite-trigger="dip" aria-pressed="false" aria-controls="bite-detail"><span class="bp-num">02</span><span class="bp-name"><b>The dip</b><small data-bp-item="dip"></small></span><span class="bp-price" data-bp-price="dip"></span></button></li>
-    <li><button class="board-part" type="button" data-bite-trigger="spread" aria-pressed="false" aria-controls="bite-detail"><span class="bp-num">03</span><span class="bp-name"><b>The spread</b><small data-bp-item="spread"></small></span><span class="bp-price" data-bp-price="spread"></span></button></li>
-   </ol>
-   <div class="bite-detail" id="bite-detail" data-reveal style="--d:3" aria-live="polite">
-    <h3 id="bite-title">Find your first bite.</h3>
-    <p id="bite-note">Start with a salted braid, dip it in grainy mustard, then pass the board around.</p>
-    <div class="bite-actions">
-     <button class="button primary" id="bite-action" type="button">Start with the braid</button>
-     <button class="tasting-list-link" type="button" data-open-order hidden>View your order</button>
-    </div>
-    <p id="bite-feedback" class="bite-feedback" role="status"></p>
+   <p class="gb-intro" data-reveal style="--d:2">Get the whole board ready to serve, or just the braid and mustard and build your own around them.</p>
+   <div class="gb-switch" role="group" aria-label="How do you want it?" data-reveal style="--d:2">
+    <span class="gb-switch-ink" aria-hidden="true"></span>
+    <button type="button" data-gb-mode="ready" aria-pressed="true"><b>Ready to serve</b><small id="gb-ready-price"></small></button>
+    <button type="button" data-gb-mode="diy" aria-pressed="false"><b>Build your own</b><small id="gb-diy-price"></small></button>
    </div>
+   <div class="gb-panel" id="gb-panel" data-reveal style="--d:3"></div>
+   <div class="bite-actions gb-actions" data-reveal style="--d:3">
+    <button class="button primary" id="gb-add" type="button">Add</button>
+    <button class="tasting-list-link" type="button" data-open-order hidden>View your order</button>
+   </div>
+   <p id="gb-feedback" class="bite-feedback" role="status"></p>
   </div>
  </section>
  <section class="trail" id="find-us" aria-labelledby="trail-title">

@@ -321,48 +321,92 @@ stage.addEventListener('pointercancel',e=>releaseCounter(e,false));
 stage.addEventListener('lostpointercapture',e=>releaseCounter(e,false));
 document.querySelector('#stage-shop').addEventListener('click',()=>setCategory(document.querySelector('#stage-shop').dataset.stageCategory));
 
-// ---------- tasting board ----------
-// Tap a pin on the photo or a row in the list: the photo zooms to that part and
-// the panel offers that one item, with its real price, to add to the order.
-const tasting=$('.tasting'),tasteImage=tasting.querySelector('.tasting-image'),biteButton=$('#bite-action'),biteFeedback=$('#bite-feedback'),tastingList=tasting.querySelector('.tasting-list-link'),biteDetail=$('#bite-detail');
-const bites={
- overview:{title:'Find your first bite.',note:'Start with a salted braid, dip it in grainy mustard, then pass the board around.'},
- braid:{title:'Tear into the braid.',note:'A glossy, hand-shaped braid made to share. Break off a soft piece and pass it down the table.',item:'braid'},
- dip:{title:'Go grainy.',note:'Nordic-Knot’s whole grain and yellow mustard gives a warm, salted knot a sharp bite. A half pint goes a long way.',item:'mustard'},
- spread:{title:'Make it a board.',note:'Cured meats, cheeses, fruit, olives and dips around a large braid. Serves 3 to 8, and needs a week’s notice.',item:'char'}
-};
-let biteKey='overview';
-function bitePrice(p){return p.sizes.length>1?`from ${fmtMoney(Math.min(...p.sizes.map(s=>s.cents)))}`:fmtMoney(p.sizes[0].cents)}
-function paintBiteList(){
- for(const [k,b] of Object.entries(bites)){if(!b.item)continue;const p=byId(b.item);
-  const name=tasting.querySelector(`[data-bp-item="${k}"]`),price=tasting.querySelector(`[data-bp-price="${k}"]`);
-  if(name)name.textContent=p.hidden?'Not on the menu right now':p.name+(p.lead>RULES.defaultLeadDays?' · a week’s notice':'');
-  if(price)price.textContent=p.hidden?'':bitePrice(p);}
+// ---------- grazing board ----------
+// Two clear ways to buy: the whole board ready to serve, or the braid and
+// mustard to build your own. Numbered spots on the photo explain each part.
+const gb=$('#gathering'),gbPhoto=gb.querySelector('.gb-photo'),gbPins=$('#gb-pins'),gbCard=$('#gb-card'),gbPanel=$('#gb-panel'),gbAdd=$('#gb-add'),gbFeedback=$('#gb-feedback'),gbList=gb.querySelector('.tasting-list-link'),gbHint=$('#gb-hint');
+const gbParts=[
+ {k:'braid',x:57,y:20,name:'Large pretzel braid',line:'Hand-shaped, glossy and salted. The centerpiece you tear and pass around.',item:'braid',diy:true},
+ {k:'dip',x:25,y:19,name:'House mustard',line:'Nordic-Knot’s whole grain and yellow mustard. A half pint.',item:'mustard',diy:true},
+ {k:'meat',x:52,y:44,name:'Cured meats',line:'Rolled and stacked in the middle of the braid.'},
+ {k:'cheese',x:74,y:52,name:'Cheeses',line:'Cubed and ready to pick up between bites.'},
+ {k:'fruit',x:41,y:72,name:'Fruit, olives and more',line:'Grapes, olives and extras fill in the rest.'}
+];
+const gbPart=k=>gbParts.find(p=>p.k===k);
+let gbMode='ready',gbSel=null,gbPicks={braid:true,dip:true},gbTouched=false;
+const gbCents=id=>byId(id).sizes[0].cents;
+function gbDiyTotal(){return gbParts.filter(p=>p.diy&&gbPicks[p.k]&&!byId(p.item).hidden).reduce((a,p)=>a+gbCents(p.item),0)}
+function gbSpot(){
+ const dim='rgba(6,12,22,.62)',sel=gbSel&&gbPart(gbSel);
+ const spot=sel?`radial-gradient(circle at ${sel.x}% ${sel.y}%,transparent 0 7%,${dim} 17%)`:gbMode==='diy'?`radial-gradient(ellipse 27% 15% at 41% 20%,transparent 55%,${dim} 100%)`:'none';
+ gbPhoto.querySelector('.board-zoom').style.setProperty('--spot',spot);
+ const pts=spot==='none'?[]:[1];
+ const p=gbSel&&gbPart(gbSel);
+ gbPhoto.style.setProperty('--point-x',(p?p.x:50)+'%');gbPhoto.style.setProperty('--point-y',(p?p.y:50)+'%');
+ gbPhoto.classList.toggle('is-zoomed',!!p);gbPhoto.classList.toggle('is-spot',pts.length>0);
 }
-function paintBite(){
- const b=bites[biteKey],p=b.item&&byId(b.item);
- tasteImage.dataset.bite=biteKey;
- tasting.querySelectorAll('[data-bite-trigger]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.biteTrigger===biteKey)));
- $('#bite-title').textContent=b.title;$('#bite-note').textContent=b.note;
- biteFeedback.textContent='';tastingList.hidden=true;
- biteButton.disabled=!!p?.hidden;
- biteButton.textContent=!p?'Start with the braid':p.hidden?'Not on the menu right now':`Add ${p.name} · ${fmtMoney(p.sizes[0].cents)}`;
- replay(biteDetail,'swap');
+function gbRenderPins(){
+ if(!gbPins.children.length)gbPins.innerHTML=gbParts.map((p,i)=>`<button class="gb-pin${p.x>62?' is-left':''}" type="button" data-gb-part="${p.k}" style="--x:${p.x}%;--y:${p.y}%;--i:${i}" aria-pressed="false" aria-label="${i+1}. ${esc(p.name)}"><span class="gb-dot">${i+1}</span><span class="gb-word">${esc(p.name)}</span></button>`).join('');
+ gbPins.querySelectorAll('.gb-pin').forEach(b=>{const p=gbPart(b.dataset.gbPart),off=gbMode==='diy'&&!p.diy;b.classList.toggle('is-off',off);b.tabIndex=off?-1:0;b.setAttribute('aria-pressed',String(b.dataset.gbPart===gbSel))});
 }
-tasting.querySelectorAll('[data-bite-trigger]').forEach(el=>el.addEventListener('click',()=>{
- const k=el.dataset.biteTrigger;biteKey=biteKey===k&&el.classList.contains('taste-pin')?'overview':k;paintBite();
-}));
-biteButton.addEventListener('click',()=>{
- const b=bites[biteKey];
- if(!b.item){biteKey='braid';paintBite();return}
- const p=byId(b.item);if(p.hidden)return;
- renderCounts.hold=!reduceMotion();
- const box=biteButton.getBoundingClientRect();
- const msg=add(p.id,0,{quiet:true});
- if(!flyToOrder({getBoundingClientRect:()=>box},p.img?`assets/${p.img}.webp`:''))renderCounts.hold=false;
- biteFeedback.textContent=msg.includes('moved')?`Added. Pickup moved to ${fmtDay(chosen)} so it can be ready.`:`Added to your order for ${fmtDay(chosen)}.`;
- tastingList.hidden=false;
+function gbRenderCard(){
+ const p=gbSel&&gbPart(gbSel);
+ if(!p){gbCard.hidden=true;return}
+ const i=gbParts.indexOf(p),prod=p.item&&byId(p.item);
+ const act=prod?(prod.hidden?`<span class="gb-card-note">Not on the menu right now</span>`:`<button class="gb-card-add" type="button" data-gb-add-one="${p.item}">Add · ${fmtMoney(gbCents(p.item))}</button>`):`<span class="gb-card-note">Comes on the ready-to-serve board</span>`;
+ gbCard.innerHTML=`<span class="gb-card-n">${String(i+1).padStart(2,'0')}</span><div><b>${esc(p.name)}</b><p>${esc(p.line)}</p>${act}</div><button class="gb-card-x" type="button" data-gb-close aria-label="Close">&times;</button>`;
+ gbCard.hidden=false;replay(gbCard,'swap');
+}
+function gbRenderPanel(){
+ const board=byId('char');
+ $('#gb-ready-price').textContent=board.hidden?'Not available':fmtMoney(gbCents('char'));
+ $('#gb-diy-price').textContent='from '+fmtMoney(Math.min(...gbParts.filter(p=>p.diy).map(p=>gbCents(p.item))));
+ gb.querySelectorAll('[data-gb-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gbMode===gbMode)));
+ gb.querySelector('.gb-switch').dataset.on=gbMode;
+ if(gbMode==='ready'){
+  gbPanel.innerHTML=`<div class="gb-price"><b>${fmtMoney(gbCents('char'))}</b><span>Serves 3 to 8<br>Order a week ahead</span></div>
+   <p class="gb-label mono">WHAT’S ON IT</p>
+   <ol class="gb-list">${gbParts.map((p,i)=>`<li><button type="button" data-gb-part="${p.k}" aria-pressed="${p.k===gbSel}"><span class="gb-n">${String(i+1).padStart(2,'0')}</span><span>${esc(p.name)}</span><span class="gb-eye" aria-hidden="true">See it</span></button></li>`).join('')}</ol>
+   <p class="gb-fine">As pictured. Contents can vary with the season. ${sample}</p>`;
+  gbAdd.disabled=!!board.hidden;
+  gbAdd.textContent=board.hidden?'Not on the menu right now':`Add the board · ${fmtMoney(gbCents('char'))}`;
+ }else{
+  const t=gbDiyTotal(),n=gbParts.filter(p=>p.diy&&gbPicks[p.k]&&!byId(p.item).hidden).length;
+  gbPanel.innerHTML=`<div class="gb-price"><b id="gb-total">${fmtMoney(t)}</b><span>We bring the bread and mustard.<br>You bring the rest.</span></div>
+   <p class="gb-label mono">PICK YOUR PIECES</p>
+   <ul class="gb-picks">${gbParts.filter(p=>p.diy).map(p=>{const prod=byId(p.item),i=gbParts.indexOf(p);return `<li><label class="gb-pick${prod.hidden?' is-off':''}"><input type="checkbox" data-gb-pick="${p.k}"${gbPicks[p.k]&&!prod.hidden?' checked':''}${prod.hidden?' disabled':''}><span class="gb-box" aria-hidden="true"></span><span class="gb-n">${String(i+1).padStart(2,'0')}</span><span class="gb-pick-name">${esc(p.name)}<small>${prod.hidden?'Not on the menu right now':p.k==='dip'?'Half pint':'Serves a table'}</small></span><b>${fmtMoney(gbCents(p.item))}</b></label></li>`}).join('')}</ul>
+   <p class="gb-fine">Ready in three days. Add cheese and charcuterie from your own fridge.</p>`;
+  gbAdd.disabled=!n;
+  gbAdd.textContent=n?`Add ${n===1?'1 item':n+' items'} · ${fmtMoney(t)}`:'Pick at least one';
+ }
+}
+function gbPaint({panel=true}={}){gbPhoto.dataset.mode=gbMode;gbSpot();gbRenderPins();gbRenderCard();if(panel)gbRenderPanel();else gbPanel.querySelectorAll('[data-gb-part]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gbPart===gbSel)))}
+function gbTouch(){if(!gbTouched){gbTouched=true;gbHint.classList.add('is-gone')}}
+function gbAddItems(ids,from){
+ renderCounts.hold=!reduceMotion();let msg='';
+ for(const id of ids)msg=add(id,0,{quiet:true})||msg;
+ const box=from.getBoundingClientRect(),p=byId(ids[0]);
+ if(!flyToOrder({getBoundingClientRect:()=>box},p.img?`assets/${p.img}.webp`:'assets/table-feast.webp'))renderCounts.hold=false;
+ gbFeedback.textContent=String(msg).includes('moved')?`Added. Pickup moved to ${fmtDay(chosen)} so it can be ready.`:`Added to your order for ${fmtDay(chosen)}.`;
+ gbList.hidden=false;replay(gbFeedback,'swap');
+}
+gb.addEventListener('click',e=>{
+ const m=e.target.closest('[data-gb-mode]');
+ if(m){if(gbMode!==m.dataset.gbMode){gbMode=m.dataset.gbMode;if(gbSel&&gbMode==='diy'&&!gbPart(gbSel).diy)gbSel=null;gbFeedback.textContent='';gbList.hidden=true;gbPaint();replay(gbPanel,'swap')}return}
+ const part=e.target.closest('[data-gb-part]');
+ if(part){gbTouch();const k=part.dataset.gbPart;gbSel=gbSel===k?null:k;gbPaint({panel:false});return}
+ if(e.target.closest('[data-gb-close]')){gbSel=null;gbPaint({panel:false});return}
+ const one=e.target.closest('[data-gb-add-one]');
+ if(one){gbAddItems([one.dataset.gbAddOne],one);return}
 });
+gb.addEventListener('change',e=>{const c=e.target.closest('[data-gb-pick]');if(!c)return;gbPicks[c.dataset.gbPick]=c.checked;const t=$('#gb-total');const before=t?.textContent;gbRenderPanel();const nt=$('#gb-total');if(nt&&before!==nt.textContent)replay(nt,'tick');gb.querySelector(`[data-gb-pick="${c.dataset.gbPick}"]`)?.focus()});
+gb.addEventListener('pointerover',e=>{const p=e.target.closest('.gb-list [data-gb-part],.gb-pick');const k=p?.dataset.gbPart||p?.querySelector('[data-gb-pick]')?.dataset.gbPick;gbPins.querySelectorAll('.gb-pin').forEach(b=>b.classList.toggle('is-hot',b.dataset.gbPart===k))});
+gb.addEventListener('pointerout',e=>{if(!e.relatedTarget||!e.relatedTarget.closest?.('.gb-list,.gb-picks'))gbPins.querySelectorAll('.is-hot').forEach(b=>b.classList.remove('is-hot'))});
+gbAdd.addEventListener('click',()=>{
+ if(gbMode==='ready'){if(!byId('char').hidden)gbAddItems(['char'],gbAdd)}
+ else{const ids=gbParts.filter(p=>p.diy&&gbPicks[p.k]&&!byId(p.item).hidden).map(p=>p.item);if(ids.length)gbAddItems(ids,gbAdd)}
+});
+function paintBiteList(){}function paintBite(){gbPaint()}
 // ---------- bake sheet demo ----------
 let demoDay=0;
 const demoOrders=[
