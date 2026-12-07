@@ -238,3 +238,28 @@ a:focus-visible,button:focus-visible{outline:3px solid #768fff;outline-offset:3p
 :root{--panel:#0a1424}
 .nav,.counter,.table-spread{background:var(--panel)}
 .gb-copy .kicker{color:#f6c95c}
+
+/* where we bake */
+.visit{background:var(--panel);color:#fff;padding-block:clamp(2.5rem,6vw,5.5rem)}
+.visit-inner{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(1.5rem,5vw,5rem);align-items:center}
+.visit-map{position:relative;aspect-ratio:4/3;border:2px solid #fff;box-shadow:8px 8px 0 #f6c95c;overflow:hidden;background:#dfe3ea}
+.visit-map iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:grayscale(.35) contrast(1.05);transition:opacity .3s}
+.visit-map iframe.is-swapping{opacity:.25}
+.visit .kicker{color:#f6c95c}
+.visit h2{font:700 clamp(3.2rem,6vw,6rem)/.88 var(--head);text-transform:none;margin:.12em 0 .3em}
+.visit-lede{max-width:40ch;color:#c9d2f3;line-height:1.5;margin:0 0 1.4rem}
+.visit-places{display:grid;gap:.6rem;margin-bottom:1.4rem}
+.visit-place{display:grid;gap:.3rem;text-align:left;background:transparent;color:#fff;border:2px solid rgba(255,255,255,.35);padding:.85rem 1rem;cursor:pointer;transition:border-color .25s,background .25s,transform .25s var(--ease-out,ease),box-shadow .25s}
+.visit-place .mono{font-size:.62rem;letter-spacing:.12em;color:#f6c95c}
+.visit-place b{font:700 1.35rem/1 var(--head);text-transform:uppercase}
+.visit-place small{font-size:.86rem;color:#c9d2f3}
+.visit-place:hover{border-color:#fff;transform:translate(-2px,-2px);box-shadow:4px 4px 0 #f6c95c}
+.visit-place[aria-pressed="true"]{background:#fff;color:var(--ink);border-color:#fff;box-shadow:4px 4px 0 #f6c95c}
+.visit-place[aria-pressed="true"] .mono{color:var(--blue)}
+.visit-place[aria-pressed="true"] small{color:#504139}
+.visit-actions{display:flex;align-items:center;gap:1.3rem;flex-wrap:wrap}
+.visit .primary{background:#f6c95c;color:#17130f}
+.visit .primary:hover{background:#fff1c8}
+.visit-actions .text-button{color:#fff}
+@media(max-width:820px){.visit-inner{grid-template-columns:1fr}.visit-map{box-shadow:5px 5px 0 #f6c95c}}
+@media(prefers-reduced-motion:reduce){.visit-place{transition:none}.visit-place:hover{transform:none}}

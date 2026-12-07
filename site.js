@@ -566,3 +566,13 @@ renderAll();paintBiteList();paintBite();
 setInterval(()=>{const moved=settleDate();if(moved){renderAll();flash(`The cutoff passed. ${moved}`)}else renderCountdown()},30000);
 fetch('/api/menu').then(r=>r.ok?r.json():null).then(d=>{if(applyLiveMenu(d)){liveMenu=true;settleDate();renderAll();paintBiteList();paintBite()}}).catch(()=>{});
 try{if(!sessionStorage.getItem('nordic-knot-intro-seen')){intro.showModal();sessionStorage.setItem('nordic-knot-intro-seen','1')}}catch{intro.showModal()}
+
+// ---------- where we bake: swap the map between pickup and bakery ----------
+document.querySelectorAll('[data-map]').forEach(b=>b.addEventListener('click',()=>{
+ const f=document.querySelector('#visit-frame'),q=b.dataset.map;
+ document.querySelectorAll('[data-map]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+ f.classList.add('is-swapping');
+ setTimeout(()=>{f.src=`https://www.google.com/maps?q=${q}&z=15&output=embed`;f.title='Map of '+b.dataset.mapTitle},200);
+ f.addEventListener('load',()=>f.classList.remove('is-swapping'),{once:true});setTimeout(()=>f.classList.remove('is-swapping'),2500);
+ document.querySelector('#visit-dir').href=`https://www.google.com/maps/dir/?api=1&destination=${q}`;
+}));
