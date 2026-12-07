@@ -96,11 +96,12 @@
      <p class="mono" id="hc-label">HOW MANY ARE YOU FEEDING?</p>
      <div class="hc-row">
       <button class="hc-step" data-hc="-5" aria-label="Five fewer guests">−</button>
-      <output class="hc-num" id="hc-num" aria-live="polite">20</output>
+      <div class="hc-mid"><output class="hc-num" id="hc-num" aria-live="polite">20</output><span class="hc-unit mono">GUESTS</span></div>
       <button class="hc-step" data-hc="5" aria-label="Five more guests">+</button>
      </div>
+     <p class="hc-occasion" id="hc-occasion">A proper party</p>
      <input type="range" id="hc-range" min="5" max="80" step="5" value="20" aria-label="Number of guests">
-     <div class="hc-chips" role="group" aria-label="Quick picks"><button data-hc-set="10">10</button><button data-hc-set="20">20</button><button data-hc-set="40">40</button><button data-hc-set="60">60+</button></div>
+     <div class="hc-chips" role="group" aria-label="Quick picks"><button data-hc-set="10"><b>10</b><small>Family</small></button><button data-hc-set="20"><b>20</b><small>Party</small></button><button data-hc-set="40"><b>40</b><small>Office</small></button><button data-hc-set="60"><b>60+</b><small>Event</small></button></div>
     </div>
    </div>
    <div class="event-grid" id="event-grid"></div>

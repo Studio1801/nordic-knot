@@ -78,6 +78,8 @@
     hcRange.value = guests;
     hcRange.style.setProperty('--fill', ((guests - 5) / 75 * 100) + '%');
     document.querySelectorAll('[data-hc-set]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.hcSet === guests || (b.dataset.hcSet === '60' && guests >= 60))));
+    const occ = document.querySelector('#hc-occasion');
+    if (occ) { const t = guests <= 10 ? 'A family table' : guests <= 25 ? 'A proper party' : guests <= 55 ? 'An office spread' : 'A full event, so talk to the bakery'; if (occ.textContent !== t) { occ.textContent = t; replay(occ, 'tick'); } }
     replay(hcNum, 'tick');
     renderCards();
   }

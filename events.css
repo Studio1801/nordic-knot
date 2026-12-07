@@ -148,3 +148,26 @@
 .event-custom .button{border-radius:0}
 .event-custom.is-fit{box-shadow:10px 10px 0 var(--blue)}
 .hc-step{border-radius:0;border-width:2px}
+
+/* headcount, refined */
+.headcount{box-shadow:5px 5px 0 var(--blue)}
+.hc-row{justify-content:center;gap:1.4rem;margin:.6rem 0 .1rem}
+.hc-mid{display:flex;flex-direction:column;align-items:center;min-width:5.5rem}
+.hc-unit{font-size:.64rem;letter-spacing:.16em;color:#61534b;margin-top:.1rem}
+.hc-step{width:44px;height:44px;font-size:1.25rem;transition:transform .2s var(--ease-out,ease),box-shadow .2s,background .2s,color .2s}
+.hc-step:hover{background:var(--ink);color:#fff;transform:translate(-1px,-1px);box-shadow:2px 2px 0 var(--blue)}
+.hc-step:active{transform:translate(1px,1px);box-shadow:none}
+.hc-occasion{text-align:center;font:600 .9rem/1.2 var(--body,inherit);color:var(--ink);margin:0 0 .9rem;min-height:1.2em}
+.hc-occasion.tick{animation:fade-up .35s var(--ease-out,ease)}
+#hc-range{height:6px;border-radius:0;cursor:pointer}
+#hc-range::-webkit-slider-thumb{width:22px;height:22px;border-radius:0;background:#fff;border:2.5px solid var(--ink);box-shadow:2px 2px 0 var(--blue)}
+#hc-range::-webkit-slider-thumb:active{transform:scale(1.12)}
+#hc-range::-moz-range-thumb{width:18px;height:18px;border-radius:0;background:#fff;border:2.5px solid var(--ink);box-shadow:2px 2px 0 var(--blue)}
+.hc-chips{gap:.45rem;margin-top:1rem}
+.hc-chips button{display:flex;flex-direction:column;align-items:center;gap:.2rem;min-height:52px;padding:.4rem .2rem;cursor:pointer;transition:transform .2s var(--ease-out,ease),box-shadow .2s,background .2s}
+.hc-chips b{font:700 1.15rem/1 var(--head,inherit)}
+.hc-chips small{font:500 .58rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+.hc-chips button:not([aria-pressed="true"]):hover{transform:translate(-1px,-1px);box-shadow:2px 2px 0 var(--ink)}
+.hc-chips button[aria-pressed="true"]{box-shadow:2px 2px 0 var(--ink)}
+.hc-chips button[aria-pressed="true"] small{opacity:.9}
+@media(prefers-reduced-motion:reduce){.hc-step,.hc-chips button{transition:none}.hc-step:hover,.hc-chips button:hover{transform:none}.hc-occasion.tick{animation:none}}
