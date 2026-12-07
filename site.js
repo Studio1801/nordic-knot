@@ -171,7 +171,7 @@ function pickupCard(){
   <p>${esc(RULES.location.spot)}, ${esc(RULES.location.name)}<br>${esc(RULES.location.address)}</p>
   <p class="pickup-hours">There’s no walk-in counter. Your order waits for you in the cabinet.</p>
   <p class="pickup-hours">Cabinet hours: to be confirmed ${sample}</p>
-  <p class="pickup-hours">The cabinet isn’t heated or chilled, so plan to collect on your pickup day. ${sample}</p>
+  <p class="pickup-hours">The cabinet isn’t heated or chilled, so pick up promptly during your window.</p>
   <p class="pickup-cutoff" data-countdown></p>
   ${step==='cart'?'<button class="text-button" data-change-date>Change date</button>':''}
  </section>`;
@@ -428,13 +428,17 @@ document.addEventListener('click',async e=>{
   if(nb){nb.focus({preventScroll:true});nb.classList.add('is-added');nb.textContent='Added';setTimeout(()=>{if(nb.isConnected){nb.classList.remove('is-added');nb.textContent='Add'}},1400)}
   return}
  if(b.hasAttribute('data-qty')){change(b.dataset.qty,+b.dataset.delta);const q=orderBody.querySelector(`[data-qty="${b.dataset.qty}"][data-delta="${b.dataset.delta}"]`);q?.focus();replay(q?.closest('li')?.querySelector('.line-total'),'tick');const sb=orderBody.querySelector('.subtotal b');if(sb){sb._v=subtotal()-(+b.dataset.delta)*(byId(b.dataset.qty.split(':')[0]).sizes[+b.dataset.qty.split(':')[1]].cents);countTo(sb,subtotal())}return}
+ if(b.hasAttribute('data-step')&&b.dataset.step==='details'&&step==='cart'&&!notesSeen()){notes.showModal();return}
+ if(b.hasAttribute('data-notes-ok')){try{sessionStorage.setItem('nordic-knot-notes-seen','1')}catch{}closeDialog(notes);step='details';renderOrder();orderBody.querySelector('input,button')?.focus();return}
  if(b.hasAttribute('data-step')){step=b.dataset.step;renderOrder();orderBody.querySelector('input,button')?.focus();return}
  if(b.hasAttribute('data-change-date')){closeDialog(orderDialog);$('#menu').scrollIntoView();dates.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});return}
  if(b.hasAttribute('data-place')){placeOrder(b);return}
  if(b.hasAttribute('data-new-order')){step='cart';lastOrder=null;closeDialog(orderDialog);$('#menu').scrollIntoView();return}
  if(b.hasAttribute('data-demo-day')){demoDay=+b.dataset.demoDay;renderDemo();demo.querySelector(`[data-demo-day="${demoDay}"]`).focus({preventScroll:true})}
 });
-for(const d of [orderDialog,demo,policy,intro]){
+const notes=$('#notes-dialog');
+function notesSeen(){try{return sessionStorage.getItem('nordic-knot-notes-seen')==='1'}catch{return false}}
+for(const d of [orderDialog,demo,policy,intro,notes]){
  d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog(d)}});
  d.addEventListener('cancel',e=>{e.preventDefault();closeDialog(d)});
 }
