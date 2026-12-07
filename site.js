@@ -107,7 +107,7 @@ function renderDates(){
 }
 function renderCountdown(){
  const c=cutoff(chosen,cartLead());
- const html=`Order by <b>${cutoffText(c)}</b> ${sample}<span class="countdown-left">${timeLeft(c-now())}</span>`;
+ const html=`<span class="cd-label">Order by ${sample}</span><b class="cd-date">${cutoffText(c)}</b><span class="countdown-left">${timeLeft(c-now())}</span>`;
  countdown.innerHTML=html;
  document.querySelectorAll('[data-countdown]').forEach(el=>el.innerHTML=html);
 }
