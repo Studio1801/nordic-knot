@@ -288,3 +288,15 @@ a:focus-visible,button:focus-visible{outline:3px solid #768fff;outline-offset:3p
 
 /* accent blue → the darker navy, like nordic-knot.com */
 :root{--blue:#13244f}
+
+/* hero autoplay: gold line fills across the active tab */
+.counter-tab{position:relative}
+.counter.is-auto .counter-tab[aria-pressed="true"]{border-color:rgba(255,255,255,.18)}
+.counter-tab::after{content:"";position:absolute;left:0;right:0;top:-4px;height:4px;background:var(--gold);transform:scaleX(0);transform-origin:left;pointer-events:none}
+.counter:not(.is-auto) .counter-tab::after{display:none}
+.counter-tab.is-filling::after{animation:tab-fill 6s linear forwards}
+.counter.is-auto .counter-tab[aria-pressed="true"]:not(.is-filling)::after{transform:scaleX(1)}
+@keyframes tab-fill{to{transform:scaleX(1)}}
+/* no mouse drag any more: only show the swipe hint on touch screens */
+.counter-hint .hint-mouse{display:none}
+@media(hover:hover) and (pointer:fine){.counter-hint{display:none}}

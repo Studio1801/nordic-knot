@@ -286,16 +286,16 @@ async function chooseScene(button){
  counterImage.classList.remove('fresh-crop');void counterImage.offsetWidth;counterImage.classList.add('fresh-crop');
 }
 counterTabs.forEach((button,i)=>{
- button.addEventListener('click',()=>chooseScene(button));
+ button.addEventListener('click',()=>{stopAuto();chooseScene(button)});
  button.addEventListener('keydown',event=>{
   const n=counterTabs.length,keys={ArrowRight:(i+1)%n,ArrowLeft:(i+n-1)%n,Home:0,End:n-1};
   if(!(event.key in keys))return;
-  event.preventDefault();counterTabs[keys[event.key]].focus({preventScroll:true});chooseScene(counterTabs[keys[event.key]]);
+  event.preventDefault();stopAuto();counterTabs[keys[event.key]].focus({preventScroll:true});chooseScene(counterTabs[keys[event.key]]);
  });
 });
 const stage=document.querySelector('.salt-stage');let pointer=null;
 stage.addEventListener('pointerdown',event=>{
- if(!event.isPrimary||event.button!==0||event.target.closest('a,button'))return;
+ if(event.pointerType==='mouse'||!event.isPrimary||event.button!==0||event.target.closest('a,button'))return;
  pointer={id:event.pointerId,x:event.clientX,y:event.clientY,moved:false};
  if(event.pointerType==='mouse')stage.setPointerCapture(event.pointerId);
 });
@@ -314,11 +314,22 @@ function releaseCounter(event,apply){
  stage.classList.remove('counter-dragging');stage.style.removeProperty('--pull');pointer=null;
  if(!apply||Math.abs(dx)<50||Math.abs(dx)<1.3*Math.abs(dy))return;
  const i=counterTabs.findIndex(b=>b.dataset.counter===sceneKey);
- chooseScene(counterTabs[(i+(dx<0?1:-1)+counterTabs.length)%counterTabs.length]);
+ stopAuto();chooseScene(counterTabs[(i+(dx<0?1:-1)+counterTabs.length)%counterTabs.length]);
 }
 stage.addEventListener('pointerup',e=>releaseCounter(e,true));
 stage.addEventListener('pointercancel',e=>releaseCounter(e,false));
 stage.addEventListener('lostpointercapture',e=>releaseCounter(e,false));
+// Hero plays through the three bakes on its own; hover pauses it, any choice stops it.
+const counterBar=document.querySelector('.counter'),AUTO_MS=6000;
+let autoOn=!reduceMotion(),autoTimer=null,autoHover=false,heroSeen=true;
+function autoFill(){counterTabs.forEach(b=>b.classList.remove('is-filling'));if(!autoOn||autoHover||!heroSeen)return;const a=counterTabs.find(b=>b.dataset.counter===sceneKey);if(a){void a.offsetWidth;a.classList.add('is-filling')}}
+function autoSchedule(){clearTimeout(autoTimer);autoFill();if(!autoOn||autoHover||!heroSeen||document.hidden)return;autoTimer=setTimeout(()=>{const i=counterTabs.findIndex(b=>b.dataset.counter===sceneKey);chooseScene(counterTabs[(i+1)%counterTabs.length]);autoSchedule()},AUTO_MS)}
+function stopAuto(){autoOn=false;clearTimeout(autoTimer);counterBar.classList.remove('is-auto');autoFill()}
+if(autoOn)counterBar.classList.add('is-auto');
+[stage,counterBar].forEach(el=>{el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){autoHover=true;autoSchedule()}});el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){autoHover=false;autoSchedule()}})});
+new IntersectionObserver(([en])=>{heroSeen=en.isIntersecting;autoSchedule()},{threshold:.35}).observe(stage);
+document.addEventListener('visibilitychange',autoSchedule);
+autoSchedule();
 document.querySelector('#stage-shop').addEventListener('click',()=>setCategory(document.querySelector('#stage-shop').dataset.stageCategory));
 
 // ---------- grazing board ----------
