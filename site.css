@@ -54,7 +54,7 @@ a{color:inherit;text-underline-offset:.22em}
 .date b{font-size:1.4rem;font-weight:500}
 .date:hover{border-color:var(--blue);color:var(--blue)}
 .date[aria-pressed="true"]{color:white;background:var(--blue);border-color:var(--blue)}
-.date-note{min-height:3.1rem;line-height:1.25;font-weight:600;font-size:.9rem;margin-top:.85rem}
+.date-note{min-height:1.6rem;line-height:1.25;font-weight:600;font-size:.9rem;margin-top:.85rem}
 .pickup-copy{font-size:.875rem;line-height:1.4;color:#504139;padding-bottom:1rem}
 .inline-action{min-height:44px;font-size:.875rem;text-align:left;display:flex;gap:.4rem;align-items:center;font-weight:600;border:0;padding:.25rem 0;background:transparent;color:var(--blue)}
 .inline-action:hover{text-decoration:underline;text-underline-offset:.24em}

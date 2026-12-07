@@ -98,7 +98,8 @@ function renderDates(){
  const shownReady=shown.filter(p=>canMake(p,chosen,now())).length;
  const first=earliest(),boardFirst=earliestFor(products.filter(p=>p.lead>RULES.defaultLeadDays&&!p.hidden),now());
  const head=itemCount()?`Earliest pickup for your order: ${fmtDay(first)}`:`Earliest pickup: ${fmtDay(first)}`;
- dateNote.innerHTML=`${head}<span>${itemCount()?(chosen===first?'Everything in your order can be ready.':`You picked ${fmtDay(chosen)}. Everything can be ready.`):shownReady===shown.length?`You picked ${fmtDay(chosen)}. Every item can be ready.`:`You picked ${fmtDay(chosen)}. Boards need a week, so they’re ready from ${fmtDay(boardFirst)}.`}</span>`;
+ const warn=!itemCount()&&shownReady<shown.length?`Boards need a week, so they’re ready from ${fmtDay(boardFirst)}.`:'';
+ dateNote.innerHTML=`${head}${warn?`<span>${warn}</span>`:''}`;
  renderCountdown();
  placeInks();
  if(renderDates.last!==undefined&&renderDates.last!==chosen){replay(dateNote,'swap');replay(countdown,'swap')}
@@ -123,14 +124,14 @@ function priceLabel(p){
 }
 function renderProducts({enter=false}={}){
  const listed=visible().filter(p=>category==='all'||p.cat===category);
- countText.textContent=`${listed.length} selections · ${liveMenu?'Live menu from Square':'Prices from the live store'}`;
+ countText.innerHTML=`${listed.length} items · ${liveMenu?'live menu from Square':'live store prices'}${listed.some(p=>p.sizes.length>1&&!p.sizesConfirmed)?` · some pack sizes are samples`:''}`;
  items.innerHTML=listed.map(p=>{
   const ready=canMake(p,chosen,now()),first=earliestFor([p],now());
   const sel=sizeChoice[p.id]??0,size=p.sizes[sel];
   const inOrder=lines().filter(l=>l.id===p.id).reduce((a,l)=>a+l.qty,0);
   const img=p.img?`<img class="product-image" src="assets/${p.img}.webp" loading="lazy" decoding="async" alt="" width="240" height="104">`:`<div class="no-image" aria-hidden="true"><img src="assets/knot.svg" alt="" width="40" height="30"></div>`;
-  const sizes=p.sizes.length>1?`<label class="size-pick"><span class="sr-only">Size for ${esc(p.name)}</span><select data-size-for="${p.id}">${p.sizes.map((s,i)=>`<option value="${i}"${i===sel?' selected':''}>${esc(s.label)} · ${fmtMoney(s.cents)}</option>`).join('')}</select></label>${p.sizesConfirmed?'':`<span class="product-meta">Sizes copied from the Traditional knot ${sample}</span>`}`:'';
-  const when=ready?`<span class="product-meta ready">Ready ${fmtDay(chosen)} · order by ${cutoffDay(cutoff(chosen,p.lead))}</span>`:`<span class="product-meta later">Needs ${p.lead} days’ notice · earliest ${fmtDay(first)}</span>`;
+  const sizes=p.sizes.length>1?`<label class="size-pick"><span class="sr-only">Size for ${esc(p.name)}</span><select data-size-for="${p.id}">${p.sizes.map((s,i)=>`<option value="${i}"${i===sel?' selected':''}>${esc(s.label)} · ${fmtMoney(s.cents)}</option>`).join('')}</select></label>`:'';
+  const when=ready?'':`<span class="product-meta later">Needs ${p.lead} days’ notice · earliest ${fmtDay(first)}</span>`;
   return `<article class="product ${p.img?'has-photo':'text-product'}" style="--i:${listed.indexOf(p)}">${img}<div class="product-copy"><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>${sizes}${when}</div><div class="product-actions"><small>${p.sizes.length>1?fmtMoney(size.cents):priceLabel(p)}</small><button class="add" data-add="${p.id}" aria-label="Add ${esc(p.name)}${p.sizes.length>1?', '+esc(size.label):''} to your order">Add</button>${inOrder?`<span class="in-order">${inOrder} in order</span>`:''}</div></article>`;
  }).join('');
  if(typeof markLoaded==='function')markLoaded();
