@@ -213,16 +213,16 @@ a:focus-visible,button:focus-visible{outline:3px solid #768fff;outline-offset:3p
 .trade{background:#e5ebf9;position:relative;overflow:hidden}
 .trade-inner{grid-template-columns:.8fr 1fr;align-items:center}
 .trade-photo{position:relative;margin:0}
-.trade-photo img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border:2px solid var(--ink);box-shadow:10px 10px 0 var(--blue);transition:transform .7s var(--ease-out,ease)}
+.trade-photo img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border:2px solid var(--ink);box-shadow:none;transition:transform .7s var(--ease-out,ease)}
 .trade-photo:hover img{transform:rotate(-1deg) scale(1.01)}
-.trade-stamp{position:absolute;right:-1rem;bottom:1.4rem;background:#f6c95c;color:var(--ink);border:2px solid var(--ink);padding:.6rem .85rem;display:flex;align-items:center;gap:.6rem;transform:rotate(-4deg);box-shadow:4px 4px 0 var(--ink)}
+.trade-stamp{position:absolute;right:-1rem;bottom:1.4rem;background:#f6c95c;color:var(--ink);border:2px solid var(--ink);padding:.6rem .85rem;display:flex;align-items:center;gap:.6rem;transform:rotate(-4deg);box-shadow:none}
 .trade-stamp b{font:700 2.6rem/.9 var(--head)}
 .trade-stamp span{font:500 .62rem/1.25 var(--mono);letter-spacing:.08em;text-transform:uppercase}
 .trade h2{font-size:clamp(3rem,5.6vw,5.6rem)}
 .trade .trade-lede{max-width:44ch;font-size:1.05rem;line-height:1.5;margin:0 0 1.4rem}
 .trade-tiles{list-style:none;padding:0;margin:0 0 1.6rem;display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}
 .trade-tiles li{background:#fff;border:2px solid var(--ink);padding:.85rem .9rem 1rem;display:flex;flex-direction:column;gap:.35rem;transition:transform .3s var(--ease-out,ease),box-shadow .3s}
-.trade-tiles li:hover{transform:translate(-3px,-3px);box-shadow:4px 4px 0 var(--blue)}
+.trade-tiles li:hover{transform:none;box-shadow:none}
 .trade-tiles .mono{font-size:.6rem;letter-spacing:.1em;color:var(--blue)}
 .trade-tiles b{font:700 1.25rem/1 var(--head);text-transform:uppercase}
 .trade-tiles small{font-size:.82rem;line-height:1.35;color:#504139}
@@ -231,7 +231,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #768fff;outline-offset:3p
 .trade-actions .text-button{color:var(--ink);font-weight:600}
 .trade-actions .text-button:hover{color:var(--blue)}
 @media(max-width:900px){.trade-tiles{grid-template-columns:1fr}.trade-inner{grid-template-columns:1fr}.trade-photo{max-width:420px}}
-@media(max-width:650px){.trade-stamp{right:.5rem}.trade-photo img{box-shadow:6px 6px 0 var(--blue)}}
+@media(max-width:650px){.trade-stamp{right:.5rem}.trade-photo img{box-shadow:none}}
 @media(prefers-reduced-motion:reduce){.trade-photo img,.trade-tiles li{transition:none}.trade-photo:hover img,.trade-tiles li:hover{transform:none}}
 
 /* dark panels, like nordic-knot.com: near-black navy with blue accents */
@@ -242,7 +242,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #768fff;outline-offset:3p
 /* where we bake */
 .visit{background:var(--panel);color:#fff;padding-block:clamp(2.5rem,6vw,5.5rem)}
 .visit-inner{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(1.5rem,5vw,5rem);align-items:center}
-.visit-map{position:relative;aspect-ratio:4/3;border:2px solid #fff;box-shadow:8px 8px 0 #f6c95c;overflow:hidden;background:#dfe3ea}
+.visit-map{position:relative;aspect-ratio:4/3;border:2px solid #fff;box-shadow:none;overflow:hidden;background:#dfe3ea}
 .visit-map iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:grayscale(.35) contrast(1.05);transition:opacity .3s}
 .visit-map iframe.is-swapping{opacity:.25}
 .visit .kicker{color:#f6c95c}
@@ -253,15 +253,15 @@ a:focus-visible,button:focus-visible{outline:3px solid #768fff;outline-offset:3p
 .visit-place .mono{font-size:.62rem;letter-spacing:.12em;color:#f6c95c}
 .visit-place b{font:700 1.35rem/1 var(--head);text-transform:uppercase}
 .visit-place small{font-size:.86rem;color:#c9d2f3}
-.visit-place:hover{border-color:#fff;transform:translate(-2px,-2px);box-shadow:4px 4px 0 #f6c95c}
-.visit-place[aria-pressed="true"]{background:#fff;color:var(--ink);border-color:#fff;box-shadow:4px 4px 0 #f6c95c}
+.visit-place:hover{border-color:#fff;transform:none;box-shadow:none}
+.visit-place[aria-pressed="true"]{background:#fff;color:var(--ink);border-color:#fff;box-shadow:none}
 .visit-place[aria-pressed="true"] .mono{color:var(--blue)}
 .visit-place[aria-pressed="true"] small{color:#504139}
 .visit-actions{display:flex;align-items:center;gap:1.3rem;flex-wrap:wrap}
 .visit .primary{background:#f6c95c;color:#17130f}
 .visit .primary:hover{background:#fff1c8}
 .visit-actions .text-button{color:#fff}
-@media(max-width:820px){.visit-inner{grid-template-columns:1fr}.visit-map{box-shadow:5px 5px 0 #f6c95c}}
+@media(max-width:820px){.visit-inner{grid-template-columns:1fr}.visit-map{box-shadow:none}}
 @media(prefers-reduced-motion:reduce){.visit-place{transition:none}.visit-place:hover{transform:none}}
 
 /* accent blue → the darker navy, like nordic-knot.com */
@@ -283,3 +283,12 @@ a:focus-visible,button:focus-visible{outline:3px solid #768fff;outline-offset:3p
 .visit-map{border:0}
 .visit-place:hover{transform:none}
 .visit-place{border-width:1px}
+
+/* quieter: no pulsing, no tilts, no numbered method labels */
+.countdown .countdown-left::before,.gb-hint span{animation:none}
+.countdown .countdown-left::before{display:none}
+.gb-dot::after{display:none}
+.method-list li{grid-template-columns:1fr}
+.method-list h3{font-size:clamp(1.4rem,2vw,1.8rem)}
+.trade-tiles li:hover{box-shadow:none}
+.trade-tiles b{font-size:1.15rem}

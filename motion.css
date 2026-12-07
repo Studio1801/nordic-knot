@@ -246,7 +246,7 @@ body.bar-on .toast{bottom:calc(60px + 2rem)}
  .motion-ready .products:not(.entering)>.product,.pickup .countdown-left{animation:none}
 }
 .size-pick select{transition:transform .25s var(--ease-out),box-shadow .25s var(--ease-out),border-color .2s}
-.size-pick select:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--blue);border-color:var(--ink)}
+.size-pick select:hover{transform:none;box-shadow:none;border-color:var(--ink)}
 .size-pick select:active{transform:translate(1px,1px);box-shadow:0 0 0 var(--ink)}
 .size-pick select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.size-pick select{transition:none}.size-pick select:hover{transform:none}}

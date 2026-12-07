@@ -228,7 +228,8 @@ function renderOrder(){
  }
  renderCountdown();
 }
-function openOrder(at='cart'){step=at;renderOrder();if(!orderDialog.open){orderDialog.showModal();replay(orderBody,'step-in-forward');updateBar()}}
+let notesShown=false,notesNext=null;
+function openOrder(at='cart'){if(!notesShown){notesNext=at;$('#notes-dialog').showModal();return}step=at;renderOrder();if(!orderDialog.open){orderDialog.showModal();replay(orderBody,'step-in-forward');updateBar()}}
 
 async function placeOrder(btn){
  const err=$('#place-error');
@@ -483,8 +484,8 @@ document.addEventListener('click',async e=>{
   if(nb){nb.focus({preventScroll:true});nb.classList.add('is-added');nb.textContent='Added';setTimeout(()=>{if(nb.isConnected){nb.classList.remove('is-added');nb.textContent='Add'}},1400)}
   return}
  if(b.hasAttribute('data-qty')){change(b.dataset.qty,+b.dataset.delta);const q=orderBody.querySelector(`[data-qty="${b.dataset.qty}"][data-delta="${b.dataset.delta}"]`);q?.focus();replay(q?.closest('li')?.querySelector('.line-total'),'tick');const sb=orderBody.querySelector('.subtotal b');if(sb){sb._v=subtotal()-(+b.dataset.delta)*(byId(b.dataset.qty.split(':')[0]).sizes[+b.dataset.qty.split(':')[1]].cents);countTo(sb,subtotal())}return}
- if(b.hasAttribute('data-step')&&b.dataset.step==='details'&&step==='cart'&&!notesSeen()){notes.showModal();return}
- if(b.hasAttribute('data-notes-ok')){try{sessionStorage.setItem('nordic-knot-notes-seen','1')}catch{}closeDialog(notes);step='details';renderOrder();orderBody.querySelector('input,button')?.focus();return}
+ if(b.hasAttribute('data-step')&&b.dataset.step==='details'&&step==='cart'&&!notesShown){notesNext='details';notes.showModal();return}
+ if(b.hasAttribute('data-notes-ok')){notesShown=true;closeDialog(notes);const go=notesNext||'cart';notesNext=null;if(orderDialog.open){step=go;renderOrder();orderBody.querySelector('input,button')?.focus()}else setTimeout(()=>openOrder(go),220);return}
  if(b.hasAttribute('data-step')){step=b.dataset.step;renderOrder();orderBody.querySelector('input,button')?.focus();return}
  if(b.hasAttribute('data-change-date')){closeDialog(orderDialog);$('#menu').scrollIntoView();dates.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});return}
  if(b.hasAttribute('data-place')){placeOrder(b);return}

@@ -199,7 +199,7 @@ dialog[open]{animation:dialog-in .27s var(--move)}
 .no-image img{opacity:.55}
 
 /* cutoff box */
-.countdown{position:relative;padding:.75rem .85rem .8rem;margin:.6rem 0 1rem;background:#fff;border:2px solid var(--ink);border-left-width:2px;box-shadow:4px 4px 0 var(--blue)}
+.countdown{position:relative;padding:.75rem .85rem .8rem;margin:.6rem 0 1rem;background:#fff;border:2px solid var(--ink);border-left-width:2px;box-shadow:none}
 .cd-label{display:flex;justify-content:space-between;align-items:center;font:500 .66rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#61534b}
 .cd-label .sample-tag{margin:0;font-size:.56rem;padding:.14rem .3rem}
 .cd-date{display:block;font:700 1.45rem/1 var(--head);text-transform:uppercase;letter-spacing:.01em;color:var(--ink);margin:.4rem 0 .6rem}
@@ -210,10 +210,10 @@ dialog[open]{animation:dialog-in .27s var(--move)}
 @media(prefers-reduced-motion:reduce){.countdown .countdown-left::before{animation:none}}
 
 /* pack size picker */
-.size-pick select{appearance:none;-webkit-appearance:none;cursor:pointer;font:500 .84rem/1 var(--body,inherit);color:var(--ink);min-height:40px;padding:.5rem 2.3rem .5rem .7rem;border:1.5px solid var(--ink);border-radius:0;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%231e3a9e' stroke-width='2'/%3E%3C/svg%3E") no-repeat right .75rem center;box-shadow:2px 2px 0 var(--ink)}
+.size-pick select{appearance:none;-webkit-appearance:none;cursor:pointer;font:500 .84rem/1 var(--body,inherit);color:var(--ink);min-height:40px;padding:.5rem 2.3rem .5rem .7rem;border:1.5px solid var(--ink);border-radius:0;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%231e3a9e' stroke-width='2'/%3E%3C/svg%3E") no-repeat right .75rem center;box-shadow:none}
 
 /* before-you-order notes */
-.notes-dialog{max-width:min(560px,calc(100% - 1.5rem));padding:clamp(1.5rem,5vw,2.3rem);background:var(--paper,#f6f3ee);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--blue)}
+.notes-dialog{max-width:min(560px,calc(100% - 1.5rem));padding:clamp(1.5rem,5vw,2.3rem);background:var(--paper,#f6f3ee);border:2px solid var(--ink);box-shadow:none}
 .notes-dialog::backdrop{background:#0b0f1a8c}
 .notes-dialog .kicker{color:var(--blue);margin:0 0 .4rem}
 .notes-dialog h2{font:700 clamp(2rem,6vw,2.6rem)/.95 var(--head);text-transform:uppercase;margin:0 0 1.2rem}
