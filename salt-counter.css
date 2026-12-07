@@ -270,8 +270,8 @@ a:focus-visible,button:focus-visible{outline:3px solid #768fff;outline-offset:3p
 .story-note{margin:0}
 .story-note img{display:block;width:100%;height:auto}
 .story .kicker{color:#f6c95c;margin:0 0 .9rem}
-.story h2{font:700 clamp(2.2rem,3.6vw,3.5rem)/.98 var(--head);letter-spacing:-.005em;text-transform:none;margin:0 0 1.1rem;max-width:20ch}
-.story-match{font:600 clamp(1.3rem,2vw,1.7rem)/1.1 var(--head);color:#f6c95c;margin:0 0 .9rem}
+.story h2{font:400 clamp(1.7rem,2.5vw,2.35rem)/1.32 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;letter-spacing:-.005em;text-transform:none;margin:0 0 1rem;max-width:24ch}
+.story-match{font:italic 400 clamp(1.2rem,1.7vw,1.45rem)/1.2 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;color:#e9cf8f;margin:0 0 1rem}
 .story-born{color:#aeb5c6;font-size:1rem;line-height:1.55;max-width:44ch;margin:0}
 .story-body{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(1.2rem,3vw,3rem);margin-top:clamp(2.2rem,4.5vw,3.8rem);padding-top:clamp(1.6rem,3vw,2.4rem);border-top:1px solid rgba(255,255,255,.14)}
 .story-body p{margin:0;color:#d5d9e3;font-size:.95rem;line-height:1.65}
