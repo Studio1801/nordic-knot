@@ -293,3 +293,8 @@ a:focus-visible,button:focus-visible{outline:3px solid #768fff;outline-offset:3p
 /* no mouse drag any more: only show the swipe hint on touch screens */
 .counter-hint .hint-mouse{display:none}
 @media(hover:hover) and (pointer:fine){.counter-hint{display:none}}
+/* where we bake: flat, no offset shadows */
+.visit-map,.visit-place,.visit-place:hover,.visit-place[aria-pressed="true"]{box-shadow:none}
+.visit-map{border:0}
+.visit-place:hover{transform:none}
+.visit-place{border-width:1px}
